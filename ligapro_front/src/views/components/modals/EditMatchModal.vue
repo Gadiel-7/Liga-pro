@@ -89,32 +89,98 @@
 
           <!-- 2. MARCADOR FINAL -->
           <div
-            class="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-5 rounded-2xl text-center"
+            class="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-5 rounded-2xl text-center space-y-4"
           >
-            <span
-              class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-3"
-              >Marcador Oficial</span
+            <div>
+              <span
+                class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-3"
+                >Marcador Oficial</span
+              >
+              <div class="flex items-center justify-center gap-4">
+                <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-right">{{
+                  match.teamA?.name || match.team_a?.name
+                }}</span>
+                <input
+                  type="number"
+                  v-model.number="formData.score_a"
+                  min="0"
+                  class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
+                />
+                <span class="text-slate-400 font-bold text-sm">VS</span>
+                <input
+                  type="number"
+                  v-model.number="formData.score_b"
+                  min="0"
+                  class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
+                />
+                <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-left">{{
+                  match.teamB?.name || match.team_b?.name
+                }}</span>
+              </div>
+            </div>
+
+            <!-- SHOOTOUTS (PUNTO EXTRA EN EMPATE) -->
+            <div
+              v-if="Number(formData.score_a ?? 0) === Number(formData.score_b ?? 0)"
+              class="pt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 text-left space-y-3"
             >
-            <div class="flex items-center justify-center gap-4">
-              <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-right">{{
-                match.teamA?.name || match.team_a?.name
-              }}</span>
-              <input
-                type="number"
-                v-model.number="formData.score_a"
-                min="0"
-                class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
-              />
-              <span class="text-slate-400 font-bold text-sm">VS</span>
-              <input
-                type="number"
-                v-model.number="formData.score_b"
-                min="0"
-                class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
-              />
-              <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-left">{{
-                match.teamB?.name || match.team_b?.name
-              }}</span>
+              <label
+                class="flex items-center justify-center gap-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  v-model="formData.has_shootouts"
+                  class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                Definido en Shootouts (Punto extra +1 pt)
+              </label>
+
+              <div
+                v-if="formData.has_shootouts"
+                class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/80 dark:bg-slate-900/70 p-3 rounded-xl border border-indigo-100 dark:border-indigo-900/50"
+              >
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                    SO {{ match.teamA?.name || match.team_a?.name || 'Local' }}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    v-model.number="formData.shootout_score_a"
+                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                    SO {{ match.teamB?.name || match.team_b?.name || 'Visitante' }}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    v-model.number="formData.shootout_score_b"
+                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                    Ganador Punto Extra
+                  </label>
+                  <select
+                    v-model="formData.shootout_winner_id"
+                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold"
+                  >
+                    <option :value="null">Seleccionar...</option>
+                    <option :value="teamAId">
+                      {{ match.teamA?.name || match.team_a?.name || 'Local' }}
+                    </option>
+                    <option :value="teamBId">
+                      {{ match.teamB?.name || match.team_b?.name || 'Visitante' }}
+                    </option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -371,6 +437,10 @@ const formData = ref({
   status: 'scheduled',
   score_a: 0,
   score_b: 0,
+  has_shootouts: false,
+  shootout_score_a: null as number | null,
+  shootout_score_b: null as number | null,
+  shootout_winner_id: null as number | null,
   events: [] as any[],
 })
 
@@ -383,6 +453,9 @@ const lineformData = ref({
 
 const teamAId = computed(() => match.value?.team_a_id || match.value?.teamA?.id)
 const teamBId = computed(() => match.value?.team_b_id || match.value?.teamB?.id)
+const isDrawScore = computed(
+  () => Number(formData.value.score_a ?? 0) === Number(formData.value.score_b ?? 0),
+)
 
 const fetchMatchData = async () => {
   try {
@@ -405,6 +478,10 @@ const fetchMatchData = async () => {
       status: match.value.status || 'scheduled',
       score_a: match.value.score_a ?? 0,
       score_b: match.value.score_b ?? 0,
+      has_shootouts: Boolean(match.value.has_shootouts),
+      shootout_score_a: match.value.shootout_score_a ?? null,
+      shootout_score_b: match.value.shootout_score_b ?? null,
+      shootout_winner_id: match.value.shootout_winner_id ?? null,
       events: Array.isArray(resData?.timeline)
         ? resData.timeline.map((e: any) => ({
             type: e.type,
@@ -459,27 +536,49 @@ const removeEvent = (index: number) => {
 const saveMatch = async () => {
   saving.value = true
   try {
+    const applyShootouts = isDrawScore.value && Boolean(formData.value.has_shootouts)
     const payload = {
       ...formData.value,
+      has_shootouts: applyShootouts,
+      shootout_score_a: applyShootouts ? formData.value.shootout_score_a : null,
+      shootout_score_b: applyShootouts ? formData.value.shootout_score_b : null,
+      shootout_winner_id: applyShootouts ? formData.value.shootout_winner_id : null,
       date: formData.value.date ? formData.value.date.replace('T', ' ') + ':00' : null,
     }
     await api.put(`/matches/${props.matchId}`, payload)
 
-    await api.post(`/matches/${props.matchId}/lineup`, {
-      team_id: teamAId.value,
-      starters: lineformData.value.home_starters,
-      substitutes: lineformData.value.home_substitutes,
-    })
+    if (
+      lineformData.value.home_starters.length > 0 ||
+      lineformData.value.home_substitutes.length > 0
+    ) {
+      await api.post(`/matches/${props.matchId}/lineup`, {
+        team_id: teamAId.value,
+        starters: lineformData.value.home_starters,
+        substitutes: lineformData.value.home_substitutes,
+      })
+    }
 
-    await api.post(`/matches/${props.matchId}/lineup`, {
-      team_id: teamBId.value,
-      starters: lineformData.value.away_starters,
-      substitutes: lineformData.value.away_substitutes,
-    })
+    if (
+      lineformData.value.away_starters.length > 0 ||
+      lineformData.value.away_substitutes.length > 0
+    ) {
+      await api.post(`/matches/${props.matchId}/lineup`, {
+        team_id: teamBId.value,
+        starters: lineformData.value.away_starters,
+        substitutes: lineformData.value.away_substitutes,
+      })
+    }
 
     emit('updated')
   } catch (error: any) {
-    alert(error.response?.data?.message || 'Error al actualizar')
+    console.error('Error completo al guardar partido:', error.response?.data || error)
+    const validationErrors = error.response?.data?.errors
+    if (validationErrors) {
+      const firstMsg = Object.values(validationErrors).flat()[0]
+      alert(String(firstMsg || error.response?.data?.message || 'Error de validación'))
+    } else {
+      alert(error.response?.data?.message || 'Error al actualizar')
+    }
   } finally {
     saving.value = false
   }

@@ -21,6 +21,13 @@ const router = createRouter({
     },
 
     // --- Rutas del Aficionado (Solo Lectura) ---
+
+    {
+      path: '/aficionado/profile',
+      name: 'aficionado-profile',
+      component: () => import('../views/FanProfileView.vue'),
+    },
+
     {
       path: '/explorer',
       name: 'explorer',

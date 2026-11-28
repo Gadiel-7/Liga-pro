@@ -256,6 +256,21 @@ const standings = computed(() => {
           tableMap[teamBId].p++
         }
       }
+
+      // Punto extra (+1) al ganador de shootouts en empate
+      if (scoreA === scoreB && m.has_shootouts) {
+        let winnerId = m.shootout_winner_id ? Number(m.shootout_winner_id) : null
+        if (!winnerId && m.shootout_score_a !== null && m.shootout_score_b !== null) {
+          const soA = Number(m.shootout_score_a)
+          const soB = Number(m.shootout_score_b)
+          if (soA !== soB) {
+            winnerId = soA > soB ? Number(teamAId) : Number(teamBId)
+          }
+        }
+        if (winnerId && tableMap[winnerId]) {
+          tableMap[winnerId].pts += 1
+        }
+      }
     }
   })
 

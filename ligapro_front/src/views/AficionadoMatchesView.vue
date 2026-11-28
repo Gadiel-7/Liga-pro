@@ -11,6 +11,27 @@ const loading = ref(true)
 
 const selectedDate = ref('')
 
+const fanUser = computed(() => {
+  try {
+    const raw = localStorage.getItem('user')
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+})
+
+const fanName = computed(() => {
+  return fanUser.value?.name || fanUser.value?.nombre || 'Inicio'
+})
+
+const fanAvatar = computed(() => {
+  const path =
+    fanUser.value?.avatar || fanUser.value?.photo || fanUser.value?.profile_photo_url || null
+  if (!path) return ''
+  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  return `http://localhost:8000/storage/${path}`
+})
+
 const fetchMatches = async () => {
   try {
     loading.value = true
@@ -125,12 +146,39 @@ onMounted(() => {
     class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white p-6 lg:p-10 pb-24"
   >
     <div class="max-w-3xl mx-auto">
-      <button
-        @click="router.push('/explorer')"
-        class="mb-6 text-sm font-semibold text-indigo-600 hover:underline flex items-center gap-2 cursor-pointer"
-      >
-        &larr; Volver al explorador
-      </button>
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <router-link
+          to="/aficionado/profile"
+          class="inline-flex items-center gap-3 group cursor-pointer"
+        >
+          <div
+            class="w-10 h-10 rounded-full overflow-hidden bg-rose-600 border border-slate-200 dark:border-slate-800 flex items-center justify-center shrink-0 shadow-sm"
+          >
+            <img
+              v-if="fanAvatar"
+              :src="fanAvatar"
+              :alt="fanName"
+              class="w-full h-full object-cover"
+              @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+            />
+            <span v-else class="text-white font-black text-xs">
+              {{ (fanName || 'I').charAt(0).toUpperCase() }}
+            </span>
+          </div>
+          <span
+            class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-500 transition-colors"
+          >
+            {{ fanName }}
+          </span>
+        </router-link>
+
+        <button
+          @click="router.push('/explorer')"
+          class="text-sm font-semibold text-indigo-600 hover:underline flex items-center gap-2 cursor-pointer"
+        >
+          &larr; Volver al explorador
+        </button>
+      </div>
 
       <div class="text-center mb-8">
         <h1 class="text-3xl font-black tracking-tight mb-2">Cartelera de Partidos</h1>

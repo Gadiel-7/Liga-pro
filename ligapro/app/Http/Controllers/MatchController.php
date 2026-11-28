@@ -7,6 +7,7 @@ use App\Models\MatchEvent;
 use App\Models\MatchPlayer;
 use App\Models\Team;
 use App\Models\Player;
+use App\Models\Standing;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -260,6 +261,10 @@ class MatchController extends Controller
             'score_b'            => 'nullable|integer|min:0',
             'status'             => 'sometimes|required|in:scheduled,live,completed',
             'round'              => 'sometimes|integer|min:1',
+            'has_shootouts'      => 'nullable|boolean',
+            'shootout_score_a'   => 'nullable|integer|min:0',
+            'shootout_score_b'   => 'nullable|integer|min:0',
+            'shootout_winner_id' => 'nullable|exists:teams,id',
             'events'             => 'nullable|array',
             'events.*.player_id' => 'required|exists:players,id',
             'events.*.team_id'   => 'required|exists:teams,id',
@@ -268,16 +273,55 @@ class MatchController extends Controller
         ]);
 
         DB::transaction(function () use ($match, $validated) {
+            $leagueId = $validated['league_id'] ?? $match->league_id;
+            $teamAId  = (int) ($validated['team_a_id'] ?? $match->team_a_id);
+            $teamBId  = (int) ($validated['team_b_id'] ?? $match->team_b_id);
+            $scoreA   = array_key_exists('score_a', $validated) && $validated['score_a'] !== null
+                ? (int) $validated['score_a']
+                : (int) $match->score_a;
+            $scoreB   = array_key_exists('score_b', $validated) && $validated['score_b'] !== null
+                ? (int) $validated['score_b']
+                : (int) $match->score_b;
+
+            $isDraw = $scoreA === $scoreB;
+            $hasShootouts = $isDraw
+                ? (array_key_exists('has_shootouts', $validated) ? (bool) $validated['has_shootouts'] : (bool) $match->has_shootouts)
+                : false;
+
+            $shootoutScoreA = $hasShootouts
+                ? (array_key_exists('shootout_score_a', $validated) ? ($validated['shootout_score_a'] !== null ? (int) $validated['shootout_score_a'] : null) : $match->shootout_score_a)
+                : null;
+            $shootoutScoreB = $hasShootouts
+                ? (array_key_exists('shootout_score_b', $validated) ? ($validated['shootout_score_b'] !== null ? (int) $validated['shootout_score_b'] : null) : $match->shootout_score_b)
+                : null;
+
+            $shootoutWinnerId = null;
+            if ($hasShootouts) {
+                $candidateWinner = array_key_exists('shootout_winner_id', $validated)
+                    ? $validated['shootout_winner_id']
+                    : $match->shootout_winner_id;
+
+                if ($candidateWinner && in_array((int) $candidateWinner, [$teamAId, $teamBId], true)) {
+                    $shootoutWinnerId = (int) $candidateWinner;
+                } elseif ($shootoutScoreA !== null && $shootoutScoreB !== null && $shootoutScoreA !== $shootoutScoreB) {
+                    $shootoutWinnerId = $shootoutScoreA > $shootoutScoreB ? $teamAId : $teamBId;
+                }
+            }
+
             $match->update([
-                'league_id' => $validated['league_id'] ?? $match->league_id,
-                'team_a_id' => $validated['team_a_id'] ?? $match->team_a_id,
-                'team_b_id' => $validated['team_b_id'] ?? $match->team_b_id,
-                'date'      => $validated['date'] ?? $match->date,
-                'location'  => array_key_exists('location', $validated) ? $validated['location'] : $match->location,
-                'score_a'   => $validated['score_a'] ?? $match->score_a,
-                'score_b'   => $validated['score_b'] ?? $match->score_b,
-                'status'    => $validated['status'] ?? $match->status,
-                'round'     => $validated['round'] ?? $match->round,
+                'league_id'          => $leagueId,
+                'team_a_id'          => $teamAId,
+                'team_b_id'          => $teamBId,
+                'date'               => $validated['date'] ?? $match->date,
+                'location'           => array_key_exists('location', $validated) ? $validated['location'] : $match->location,
+                'score_a'            => $scoreA,
+                'score_b'            => $scoreB,
+                'status'             => $validated['status'] ?? $match->status,
+                'round'              => $validated['round'] ?? $match->round,
+                'has_shootouts'      => $hasShootouts,
+                'shootout_score_a'   => $shootoutScoreA,
+                'shootout_score_b'   => $shootoutScoreB,
+                'shootout_winner_id' => $shootoutWinnerId,
             ]);
 
             if (array_key_exists('events', $validated)) {
@@ -303,13 +347,90 @@ class MatchController extends Controller
                 $player->red_cards    = MatchEvent::where('player_id', $player->id)->where('type', 'red_card')->count();
                 $player->save();
             }
+
+            if ($leagueId) {
+                $this->recalculateStandings((int) $leagueId);
+            }
         });
 
         return response()->json([
             'success' => true,
             'message' => 'Partido e incidencias guardados exitosamente',
-            'data'    => $match->load(['league', 'teamA', 'teamB', 'events.player'])
+            'data'    => $match->fresh()->load(['league', 'teamA', 'teamB', 'events.player'])
         ], 200);
+    }
+
+    private function recalculateStandings(int $leagueId): void
+    {
+        $teams = Team::where('league_id', $leagueId)->get();
+        if ($teams->isEmpty()) {
+            return;
+        }
+
+        $stats = [];
+        foreach ($teams as $team) {
+            $stats[$team->id] = [
+                'matches_played'  => 0,
+                'wins'            => 0,
+                'draws'           => 0,
+                'losses'          => 0,
+                'points'          => 0,
+                'goal_difference' => 0,
+            ];
+        }
+
+        $completedMatches = MatchModel::where('league_id', $leagueId)
+            ->where('status', 'completed')
+            ->get();
+
+        foreach ($completedMatches as $m) {
+            $aId = (int) $m->team_a_id;
+            $bId = (int) $m->team_b_id;
+
+            if (!isset($stats[$aId]) || !isset($stats[$bId])) {
+                continue;
+            }
+
+            $gA = (int) ($m->score_a ?? 0);
+            $gB = (int) ($m->score_b ?? 0);
+
+            $stats[$aId]['matches_played']++;
+            $stats[$bId]['matches_played']++;
+
+            $stats[$aId]['goal_difference'] += ($gA - $gB);
+            $stats[$bId]['goal_difference'] += ($gB - $gA);
+
+            if ($gA > $gB) {
+                $stats[$aId]['wins']++;
+                $stats[$aId]['points'] += 3;
+                $stats[$bId]['losses']++;
+            } elseif ($gB > $gA) {
+                $stats[$bId]['wins']++;
+                $stats[$bId]['points'] += 3;
+                $stats[$aId]['losses']++;
+            } else {
+                // Empate en tiempo regular: 1 punto a cada equipo
+                $stats[$aId]['draws']++;
+                $stats[$bId]['draws']++;
+                $stats[$aId]['points'] += 1;
+                $stats[$bId]['points'] += 1;
+
+                // Punto extra (+1) al ganador de shootouts -> 2 puntos en total
+                if ($m->has_shootouts && $m->shootout_winner_id) {
+                    $winnerId = (int) $m->shootout_winner_id;
+                    if (isset($stats[$winnerId])) {
+                        $stats[$winnerId]['points'] += 1;
+                    }
+                }
+            }
+        }
+
+        foreach ($stats as $teamId => $row) {
+            Standing::updateOrCreate(
+                ['team_id' => $teamId],
+                $row
+            );
+        }
     }
 
     public function updateResult(Request $request, $id): JsonResponse
@@ -323,25 +444,27 @@ class MatchController extends Controller
 
         $validated = $request->validate([
             'team_id'       => 'required|exists:teams,id',
-            'starters'      => 'required|array',
+            'starters'      => 'nullable|array',
             'starters.*'    => 'exists:players,id',
             'substitutes'   => 'nullable|array',
             'substitutes.*' => 'exists:players,id',
         ]);
 
         DB::transaction(function () use ($match, $validated) {
-            foreach ($validated['starters'] as $playerId) {
-                $exists = MatchPlayer::where('match_id', $match->id)
-                    ->where('player_id', $playerId)
-                    ->exists();
+            if (!empty($validated['starters'])) {
+                foreach ($validated['starters'] as $playerId) {
+                    $exists = MatchPlayer::where('match_id', $match->id)
+                        ->where('player_id', $playerId)
+                        ->exists();
 
-                MatchPlayer::updateOrCreate(
-                    ['match_id' => $match->id, 'player_id' => $playerId],
-                    ['team_id' => $validated['team_id'], 'type' => 'starter']
-                );
+                    MatchPlayer::updateOrCreate(
+                        ['match_id' => $match->id, 'player_id' => $playerId],
+                        ['team_id' => $validated['team_id'], 'type' => 'starter']
+                    );
 
-                if (!$exists) {
-                    Player::where('id', $playerId)->increment('matches_played');
+                    if (!$exists) {
+                        Player::where('id', $playerId)->increment('matches_played');
+                    }
                 }
             }
 

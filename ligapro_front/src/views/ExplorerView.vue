@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import api from '../services/api'
+import { useFanFollows } from '../composables/useFanFollows'
 
 const router = useRouter()
 const route = useRoute()
+const { fetchFollows, isLeagueFollowed, toggleFollowLeague } = useFanFollows()
 
 interface League {
   id: number | string
@@ -35,6 +37,28 @@ const leagues = ref<League[]>([])
 const matches = ref<Match[]>([])
 const loading = ref(true)
 
+const fanUser = computed(() => {
+  try {
+    const raw = localStorage.getItem('user')
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+})
+
+const fanName = computed(() => {
+  return fanUser.value?.name || fanUser.value?.nombre || 'Inicio'
+})
+
+const fanInitial = computed(() => {
+  return (fanName.value || 'I').trim().charAt(0).toUpperCase()
+})
+
+const handleImageError = (e: Event) => {
+  const target = e.target as HTMLImageElement | null
+  if (target) target.style.display = 'none'
+}
+
 const fetchData = async () => {
   try {
     loading.value = true
@@ -55,25 +79,15 @@ const getImageUrl = (logoPath: string | null): string => {
   if (!logoPath) return ''
   if (logoPath.startsWith('http://') || logoPath.startsWith('https://')) {
     if (logoPath.startsWith('http://localhost/storage'))
-      return path.replace('http://localhost', 'http://localhost:8000') // Fixed potential typo if needed, keeping original logic below
+      return logoPath.replace('http://localhost', 'http://localhost:8000')
     return logoPath
   }
   return `http://localhost:8000/storage/${logoPath}`
 }
 
-const handleLogout = async () => {
-  try {
-    await api.post('/logout')
-    localStorage.removeItem('auth_token')
-    localStorage.removeItem('user')
-    router.push('/login')
-  } catch (error) {
-    console.error('Error al cerrar sesión', error)
-  }
-}
-
 onMounted(() => {
   fetchData()
+  fetchFollows()
 })
 </script>
 
@@ -81,44 +95,31 @@ onMounted(() => {
   <div
     class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white antialiased selection:bg-indigo-500 selection:text-white pb-24"
   >
-    <!-- Navbar Superior (Opcional, mantenemos título y botón de salir) -->
     <header
       class="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl sticky top-0 z-30 transition-all"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        <div class="flex items-center gap-3">
+        <router-link
+          to="/aficionado/profile"
+          class="inline-flex items-center gap-3.5 group cursor-pointer"
+        >
           <div
-            class="w-11 h-11 rounded-2xl bg-indigo-600/10 dark:bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-2xl shadow-inner"
+            class="w-11 h-11 rounded-full bg-slate-900 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 flex items-center justify-center shrink-0 group-hover:border-indigo-400 transition-colors"
           >
-            ⚽
+            <span class="text-white font-black text-sm">
+              {{ fanInitial }}
+            </span>
           </div>
-          <div>
-            <h1 class="text-xl font-black tracking-tight flex items-center gap-2">
-              LigaPro
-              <span
-                class="text-indigo-600 dark:text-indigo-400 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-900"
-              >
-                Aficionado
-              </span>
-            </h1>
-            <p class="text-xs text-slate-400 font-medium">Portal de Consulta Oficial</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button
-            @click="handleLogout"
-            class="inline-flex items-center gap-2 text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-900/50 px-4 py-2.5 rounded-xl transition-all cursor-pointer"
+          <span
+            class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-400 transition-colors"
           >
-            <span>🚪</span> Cerrar Sesión
-          </button>
-        </div>
+            {{ fanName }}
+          </span>
+        </router-link>
       </div>
     </header>
 
-    <!-- Contenido Principal -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
-      <!-- Banner de Bienvenida -->
       <div
         class="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 shadow-2xl border border-indigo-500/20"
       >
@@ -137,13 +138,12 @@ onMounted(() => {
           </p>
         </div>
         <div
-          class="absolute right-[-20px] bottom-[-40px] text-9xl opacity-10 select-none pointer-events-none"
+          class="absolute -right-5 -bottom-10 text-9xl opacity-10 select-none pointer-events-none"
         >
           ⚽
         </div>
       </div>
 
-      <!-- Sección de Ligas Disponibles -->
       <section>
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
@@ -179,6 +179,31 @@ onMounted(() => {
             @click="router.push(`/aficionado/leagues/${league.id}`)"
             class="group bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 aspect-square shadow-sm hover:shadow-xl hover:border-indigo-500/50 transition-all cursor-pointer flex flex-col items-center justify-center text-center relative overflow-hidden"
           >
+            <button
+              type="button"
+              @click.stop="
+                toggleFollowLeague({
+                  id: league.id,
+                  name: league.name,
+                  logo: league.logo || null,
+                  shield_url: league.shield_url || null,
+                })
+              "
+              :aria-label="isLeagueFollowed(league.id) ? 'Dejar de seguir liga' : 'Seguir liga'"
+              class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full flex items-center justify-center bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 hover:scale-110 transition-transform cursor-pointer"
+            >
+              <span
+                class="text-base leading-none"
+                :class="
+                  isLeagueFollowed(league.id)
+                    ? 'text-amber-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                "
+              >
+                {{ isLeagueFollowed(league.id) ? '★' : '☆' }}
+              </span>
+            </button>
+
             <div
               class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-2xl font-black mb-4 group-hover:scale-110 transition-transform overflow-hidden shadow-inner shrink-0"
             >
@@ -186,7 +211,7 @@ onMounted(() => {
                 v-if="league.logo || league.shield_url"
                 :src="getImageUrl(league.logo || league.shield_url || null)"
                 class="w-full h-full object-cover"
-                @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+                @error="handleImageError"
               />
               <span v-else>🏆</span>
             </div>
@@ -201,7 +226,6 @@ onMounted(() => {
         </div>
       </section>
 
-      <!-- Sección de Próximos Partidos -->
       <section>
         <div class="flex items-center justify-between mb-6">
           <h3 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
@@ -262,7 +286,7 @@ onMounted(() => {
                       )
                     "
                     class="w-full h-full object-cover"
-                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+                    @error="handleImageError"
                   />
                   <span v-else class="text-[9px] font-bold">L</span>
                 </div>
@@ -302,7 +326,7 @@ onMounted(() => {
                       )
                     "
                     class="w-full h-full object-cover"
-                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+                    @error="handleImageError"
                   />
                   <span v-else class="text-[9px] font-bold">V</span>
                 </div>
@@ -323,11 +347,9 @@ onMounted(() => {
       </section>
     </main>
 
-    <!-- BARRA DE NAVEGACIÓN INFERIOR (ESTILO APP MÓVIL) -->
     <nav
       class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-6 py-3 z-40 shadow-lg flex justify-around items-center max-w-lg mx-auto sm:rounded-t-3xl"
     >
-      <!-- Botón Inicio (Explorer) -->
       <router-link
         to="/explorer"
         class="flex flex-col items-center gap-1 transition-all cursor-pointer group"
@@ -341,7 +363,6 @@ onMounted(() => {
         <span class="text-xs">Inicio</span>
       </router-link>
 
-      <!-- Botón Partidos -->
       <router-link
         to="/aficionado/matches"
         class="flex flex-col items-center gap-1 transition-all cursor-pointer group"

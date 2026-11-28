@@ -10,6 +10,12 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\LeagueController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\FanFollowController;
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/aficionado/follows', [FanFollowController::class, 'index']);
+    Route::post('/aficionado/follows/toggle', [FanFollowController::class, 'toggle']);
+});
 
 // --- 1. Rutas de Autenticación
 Route::post('/register', [AuthController::class, 'register']);
@@ -46,6 +52,8 @@ Route::get('/leagues/{league}', [LeagueController::class, 'show']);
 // --- 3. Rutas Protegidas (Administración y Escritura)
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/user/profile', [AuthController::class, 'profile']);
+    Route::put('/user/profile', [AuthController::class, 'updateProfile']);
 
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::get('/my-league', [LeagueController::class, 'myLeague']);

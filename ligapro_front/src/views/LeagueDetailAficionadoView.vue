@@ -6,12 +6,13 @@
     <div class="max-w-7xl mx-auto space-y-8">
       <!-- Navegación superior -->
       <div>
-        <router-link
-          to="/explorer"
-          class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+        <button
+          type="button"
+          @click="goBack"
+          class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
         >
           &larr;
-        </router-link>
+        </button>
       </div>
 
       <!-- Loading -->
@@ -28,19 +29,20 @@
         class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-center"
       >
         <p class="font-semibold mb-2">{{ error }}</p>
-        <router-link
-          to="/explorer"
-          class="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded-lg transition-colors inline-block mt-2 font-bold"
+        <button
+          type="button"
+          @click="goBack"
+          class="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded-lg transition-colors inline-block mt-2 font-bold cursor-pointer"
         >
           Regresar
-        </router-link>
+        </button>
       </div>
 
       <!-- Contenido Principal -->
       <div v-else-if="liga" class="space-y-8">
         <!-- Encabezado de la Liga -->
         <header
-          class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-indigo-500/20"
+          class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-indigo-500/20 relative"
         >
           <div class="flex items-center gap-5">
             <div
@@ -53,7 +55,7 @@
                 class="w-full h-full object-cover"
                 @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
               />
-              <span v-else></span>
+              <span v-else>🏆</span>
             </div>
             <div>
               <span
@@ -72,6 +74,31 @@
               </p>
             </div>
           </div>
+
+          <button
+            type="button"
+            @click="
+              toggleFollowLeague({
+                id: liga.id ?? leagueId ?? '',
+                name: liga.nombre || liga.name || 'Liga',
+                logo: liga.logo || null,
+                shield_url: liga.shield_url || null,
+              })
+            "
+            :aria-label="
+              isLeagueFollowed(liga.id ?? leagueId ?? '') ? 'Dejar de seguir liga' : 'Seguir liga'
+            "
+            class="self-start md:self-center w-11 h-11 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/20 transition-transform hover:scale-105 cursor-pointer shrink-0"
+          >
+            <span
+              class="text-xl leading-none"
+              :class="
+                isLeagueFollowed(liga.id ?? leagueId ?? '') ? 'text-amber-400' : 'text-slate-300'
+              "
+            >
+              {{ isLeagueFollowed(liga.id ?? leagueId ?? '') ? '★' : '☆' }}
+            </span>
+          </button>
         </header>
 
         <!-- MENÚ DE PESTAÑAS (TABS) -->
@@ -158,11 +185,11 @@
             <div
               v-for="equipo in equipos"
               :key="equipo.id"
-              @click="$router.push(`/aficionado/teams/${equipo.id}`)"
+              @click="openTeamDetail(equipo.id)"
               class="px-6 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer group"
             >
               <!-- Logo y Nombre del Equipo -->
-              <div class="flex items-center gap-4">
+              <div class="flex items-center gap-4 min-w-0">
                 <div
                   class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center overflow-hidden shrink-0 shadow-inner group-hover:scale-105 transition-transform"
                 >
@@ -178,11 +205,37 @@
                 </div>
 
                 <span
-                  class="font-extrabold text-slate-900 dark:text-white text-base tracking-tight group-hover:text-indigo-600 transition-colors"
+                  class="font-extrabold text-slate-900 dark:text-white text-base tracking-tight group-hover:text-indigo-600 transition-colors truncate"
                 >
                   {{ equipo.nombre || equipo.name }}
                 </span>
               </div>
+
+              <button
+                type="button"
+                @click.stop="
+                  toggleFollowTeam({
+                    id: equipo.id,
+                    name: equipo.nombre || equipo.name || 'Equipo',
+                    logo: equipo.logo || null,
+                    shield_url: equipo.shield_url || null,
+                    leagueName: liga.nombre || liga.name || null,
+                  })
+                "
+                :aria-label="isTeamFollowed(equipo.id) ? 'Dejar de seguir equipo' : 'Seguir equipo'"
+                class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:scale-110 transition-transform cursor-pointer shrink-0 ml-3"
+              >
+                <span
+                  class="text-base leading-none"
+                  :class="
+                    isTeamFollowed(equipo.id)
+                      ? 'text-amber-400'
+                      : 'text-slate-400 dark:text-slate-500'
+                  "
+                >
+                  {{ isTeamFollowed(equipo.id) ? '★' : '☆' }}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -213,8 +266,9 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
+import { useFanFollows } from '../composables/useFanFollows'
 
 import LeagueMatchesAficionadoView from './LeagueMatchesAficionadoView.vue'
 import StandingsView from './StandingsView.vue'
@@ -222,6 +276,10 @@ import StatisticsView from './StatisticsView.vue'
 import OverView from './OverView.vue'
 
 const route = useRoute()
+const router = useRouter()
+const { fetchFollows, isLeagueFollowed, toggleFollowLeague, isTeamFollowed, toggleFollowTeam } =
+  useFanFollows()
+
 const leagueId = computed(() => {
   const id = route.params.id
   return Array.isArray(id) ? id[0] : id
@@ -235,6 +293,25 @@ const liga = ref<any>(null)
 const equipos = ref<any[]>([])
 const loading = ref<boolean>(true)
 const error = ref<string | null>(null)
+
+const goBack = () => {
+  if (route.query.from === 'profile') {
+    router.push('/aficionado/profile')
+    return
+  }
+  router.push('/explorer')
+}
+
+const openTeamDetail = (equipoId: number | string) => {
+  if (route.query.from === 'profile') {
+    router.push({
+      path: `/aficionado/teams/${equipoId}`,
+      query: { from: 'profile' },
+    })
+    return
+  }
+  router.push(`/aficionado/teams/${equipoId}`)
+}
 
 const getImageUrl = (path: string | null): string => {
   if (!path) return ''
@@ -270,5 +347,6 @@ watch(leagueId, (newId) => {
 
 onMounted(() => {
   fetchLeagueDetails()
+  fetchFollows()
 })
 </script>
