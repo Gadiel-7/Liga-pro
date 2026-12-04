@@ -1,52 +1,45 @@
 <!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
-  <div
-    class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white antialiased p-4 sm:p-8"
-  >
-    <div class="max-w-7xl mx-auto space-y-8">
-      <!-- Navegación superior -->
+  <div class="min-h-screen bg-[#FFFFFF] text-[#0F172A] antialiased p-4 sm:p-8">
+    <div class="max-w-6xl mx-auto space-y-6">
       <div>
         <button
           type="button"
           @click="goBack"
-          class="inline-flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+          class="inline-flex items-center gap-2 text-xs font-bold text-[#64748B] bg-[#F8FAFC] border border-slate-200 px-3.5 py-2 rounded-xl hover:text-[#A855F7] hover:border-purple-300 transition-colors cursor-pointer"
         >
           &larr;
         </button>
       </div>
 
-      <!-- Loading -->
-      <div v-if="loading" class="flex flex-col items-center justify-center py-24">
+      <div v-if="loading" class="flex flex-col items-center justify-center py-20">
         <div
-          class="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"
+          class="w-9 h-9 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin"
         ></div>
-        <p class="mt-4 text-slate-500 font-semibold text-sm">Cargando información del torneo...</p>
+        <p class="mt-3 text-[#64748B] font-semibold text-xs">Cargando torneo...</p>
       </div>
 
-      <!-- Error -->
       <div
         v-else-if="error"
-        class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-2xl text-center"
+        class="bg-[#F8FAFC] border border-red-200 text-red-700 p-6 rounded-2xl text-center"
       >
-        <p class="font-semibold mb-2">{{ error }}</p>
+        <p class="font-bold text-sm mb-2">{{ error }}</p>
         <button
           type="button"
           @click="goBack"
-          class="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded-lg transition-colors inline-block mt-2 font-bold cursor-pointer"
+          class="text-xs bg-[#FFFFFF] border border-slate-200 hover:border-red-300 text-red-700 px-4 py-1.5 rounded-xl transition-colors inline-block mt-1 font-bold cursor-pointer"
         >
           Regresar
         </button>
       </div>
 
-      <!-- Contenido Principal -->
-      <div v-else-if="liga" class="space-y-8">
-        <!-- Encabezado de la Liga -->
+      <div v-else-if="liga" class="space-y-6">
         <header
-          class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white rounded-3xl p-8 sm:p-12 shadow-xl border border-indigo-500/20 relative"
+          class="flex items-center justify-between gap-4 bg-[#F8FAFC] border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs"
         >
-          <div class="flex items-center gap-5">
+          <div class="flex items-center gap-4 min-w-0">
             <div
-              class="w-16 h-16 bg-white/10 border border-white/20 rounded-2xl flex items-center justify-center text-white font-black text-2xl shrink-0 overflow-hidden shadow-inner backdrop-blur-md"
+              class="w-14 h-14 sm:w-16 sm:h-16 bg-[#FFFFFF] border border-slate-200 rounded-2xl flex items-center justify-center text-[#A855F7] font-bold text-xl shrink-0 overflow-hidden"
             >
               <img
                 v-if="liga.logo"
@@ -55,22 +48,18 @@
                 class="w-full h-full object-cover"
                 @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
               />
-              <span v-else>🏆</span>
+              <span v-else>{{ (liga.nombre || liga.name || 'L').charAt(0).toUpperCase() }}</span>
             </div>
-            <div>
-              <span
-                class="inline-block px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-bold uppercase tracking-widest border border-indigo-500/30 mb-2"
-              >
-                Torneo Oficial
-              </span>
-              <h1 class="text-3xl sm:text-4xl font-black tracking-tight">
+
+            <div class="min-w-0">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] truncate">
                 {{ liga.nombre || liga.name }}
               </h1>
-              <p class="text-slate-300 text-sm mt-1 max-w-xl">
-                {{
-                  liga.description ||
-                  'Consulta la cartelera de partidos, plantillas de jugadores y la tabla general de posiciones.'
-                }}
+              <p
+                v-if="liga.description"
+                class="text-[#64748B] text-xs sm:text-sm mt-1 line-clamp-2"
+              >
+                {{ liga.description }}
               </p>
             </div>
           </div>
@@ -88,12 +77,12 @@
             :aria-label="
               isLeagueFollowed(liga.id ?? leagueId ?? '') ? 'Dejar de seguir liga' : 'Seguir liga'
             "
-            class="self-start md:self-center w-11 h-11 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/20 transition-transform hover:scale-105 cursor-pointer shrink-0"
+            class="w-10 h-10 rounded-full flex items-center justify-center bg-[#FFFFFF] border border-slate-200 hover:border-[#A855F7] transition-colors cursor-pointer shrink-0"
           >
             <span
-              class="text-xl leading-none"
+              class="text-base leading-none"
               :class="
-                isLeagueFollowed(liga.id ?? leagueId ?? '') ? 'text-amber-400' : 'text-slate-300'
+                isLeagueFollowed(liga.id ?? leagueId ?? '') ? 'text-[#CA8A04]' : 'text-[#64748B]'
               "
             >
               {{ isLeagueFollowed(liga.id ?? leagueId ?? '') ? '★' : '☆' }}
@@ -101,97 +90,81 @@
           </button>
         </header>
 
-        <!-- MENÚ DE PESTAÑAS (TABS) -->
-        <nav
-          class="flex gap-6 border-b border-slate-200 dark:border-slate-800 px-2 overflow-x-auto"
-        >
+        <nav class="flex gap-6 border-b border-slate-200 px-1 overflow-x-auto">
           <button
+            type="button"
             @click="activeTab = 'equipos'"
             :class="
               activeTab === 'equipos'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                ? 'border-[#A855F7] text-[#A855F7] font-bold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A] font-semibold'
             "
-            class="pb-3 border-b-2 font-bold text-sm whitespace-nowrap transition-colors cursor-pointer"
+            class="pb-3 border-b-2 text-xs uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer"
           >
             Equipos
           </button>
 
           <button
+            type="button"
             @click="activeTab = 'partidos'"
             :class="
               activeTab === 'partidos'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                ? 'border-[#A855F7] text-[#A855F7] font-bold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A] font-semibold'
             "
-            class="pb-3 border-b-2 font-bold text-sm whitespace-nowrap transition-colors cursor-pointer"
+            class="pb-3 border-b-2 text-xs uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer"
           >
             Partidos
           </button>
 
           <button
+            type="button"
             @click="activeTab = 'clasificacion'"
             :class="
               activeTab === 'clasificacion'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                ? 'border-[#A855F7] text-[#A855F7] font-bold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A] font-semibold'
             "
-            class="pb-3 border-b-2 font-bold text-sm whitespace-nowrap transition-colors cursor-pointer"
+            class="pb-3 border-b-2 text-xs uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer"
           >
             Clasificación
           </button>
 
           <button
+            type="button"
             @click="activeTab = 'estadisticas'"
             :class="
               activeTab === 'estadisticas'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
+                ? 'border-[#A855F7] text-[#A855F7] font-bold'
+                : 'border-transparent text-[#64748B] hover:text-[#0F172A] font-semibold'
             "
-            class="pb-3 border-b-2 font-bold text-sm whitespace-nowrap transition-colors cursor-pointer"
+            class="pb-3 border-b-2 text-xs uppercase tracking-wider whitespace-nowrap transition-colors cursor-pointer"
           >
             Estadísticas
           </button>
-
-          <button
-            @click="activeTab = 'resumen'"
-            :class="
-              activeTab === 'resumen'
-                ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400'
-            "
-            class="pb-3 border-b-2 font-bold text-sm whitespace-nowrap transition-colors cursor-pointer"
-          >
-            Resumen
-          </button>
         </nav>
 
-        <!-- 1. PESTAÑA: EQUIPOS Y PLANTILLAS -->
-        <div v-if="activeTab === 'equipos'" class="space-y-6 max-w-3xl mx-auto">
+        <div v-if="activeTab === 'equipos'" class="space-y-4 max-w-3xl mx-auto">
           <div
             v-if="equipos.length === 0"
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center shadow-sm"
+            class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-10 text-center text-xs font-medium text-[#64748B]"
           >
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">
-              No hay equipos registrados
-            </h3>
-            <p class="text-slate-500 text-sm">Este torneo aún no cuenta con clubes asignados.</p>
+            Sin equipos registrados.
           </div>
 
           <div
             v-else
-            class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm divide-y divide-slate-100 dark:divide-slate-800/60"
+            class="bg-[#F8FAFC] border border-slate-200 rounded-2xl overflow-hidden shadow-xs divide-y divide-slate-200"
           >
             <div
               v-for="equipo in equipos"
               :key="equipo.id"
               @click="openTeamDetail(equipo.id)"
-              class="px-6 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer group"
+              class="px-5 py-3.5 bg-[#FFFFFF] flex items-center justify-between hover:bg-purple-50/20 transition-colors cursor-pointer group"
             >
-              <!-- Logo y Nombre del Equipo -->
-              <div class="flex items-center gap-4 min-w-0">
+              <div class="flex items-center gap-3.5 min-w-0">
                 <div
-                  class="w-10 h-10 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center overflow-hidden shrink-0 shadow-inner group-hover:scale-105 transition-transform"
+                  class="w-10 h-10 bg-[#F8FAFC] border border-slate-200 rounded-xl flex items-center justify-center overflow-hidden shrink-0"
                 >
                   <img
                     v-if="equipo.logo"
@@ -199,13 +172,13 @@
                     class="w-full h-full object-cover"
                     @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
                   />
-                  <span v-else class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+                  <span v-else class="text-xs font-bold text-[#A855F7]">
                     {{ (equipo.nombre || equipo.name || 'E').charAt(0).toUpperCase() }}
                   </span>
                 </div>
 
                 <span
-                  class="font-extrabold text-slate-900 dark:text-white text-base tracking-tight group-hover:text-indigo-600 transition-colors truncate"
+                  class="font-bold text-[#0F172A] text-sm sm:text-base tracking-tight group-hover:text-[#A855F7] transition-colors truncate"
                 >
                   {{ equipo.nombre || equipo.name }}
                 </span>
@@ -223,15 +196,11 @@
                   })
                 "
                 :aria-label="isTeamFollowed(equipo.id) ? 'Dejar de seguir equipo' : 'Seguir equipo'"
-                class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:scale-110 transition-transform cursor-pointer shrink-0 ml-3"
+                class="w-8 h-8 rounded-full flex items-center justify-center bg-[#F8FAFC] border border-slate-200 hover:border-[#A855F7] transition-colors cursor-pointer shrink-0 ml-3"
               >
                 <span
-                  class="text-base leading-none"
-                  :class="
-                    isTeamFollowed(equipo.id)
-                      ? 'text-amber-400'
-                      : 'text-slate-400 dark:text-slate-500'
-                  "
+                  class="text-xs leading-none"
+                  :class="isTeamFollowed(equipo.id) ? 'text-[#CA8A04]' : 'text-[#64748B]'"
                 >
                   {{ isTeamFollowed(equipo.id) ? '★' : '☆' }}
                 </span>
@@ -240,24 +209,16 @@
           </div>
         </div>
 
-        <!-- 2. PESTAÑA: PARTIDOS -->
         <div v-if="activeTab === 'partidos'">
           <LeagueMatchesAficionadoView :league-id="leagueId ?? ''" />
         </div>
 
-        <!-- 3. PESTAÑA: CLASIFICACIÓN -->
         <div v-if="activeTab === 'clasificacion'">
-          <StandingsView :league-id="leagueId ?? ''" />
+          <AficionadoStandingsAndStatsView :league-id="leagueId ?? ''" initial-tab="standings" />
         </div>
 
-        <!-- 4. PESTAÑA: ESTADÍSTICAS -->
         <div v-if="activeTab === 'estadisticas'">
-          <StatisticsView :league-id="leagueId ?? ''" />
-        </div>
-
-        <!-- 5. PESTAÑA: RESUMEN -->
-        <div v-if="activeTab === 'resumen'">
-          <OverView :league-id="leagueId" />
+          <AficionadoStandingsAndStatsView :league-id="leagueId ?? ''" initial-tab="statistics" />
         </div>
       </div>
     </div>
@@ -271,9 +232,7 @@ import api from '../services/api'
 import { useFanFollows } from '../composables/useFanFollows'
 
 import LeagueMatchesAficionadoView from './LeagueMatchesAficionadoView.vue'
-import StandingsView from './StandingsView.vue'
-import StatisticsView from './StatisticsView.vue'
-import OverView from './OverView.vue'
+import AficionadoStandingsAndStatsView from './AficionadoStandingsAndStatsView.vue'
 
 const route = useRoute()
 const router = useRouter()

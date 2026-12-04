@@ -1,143 +1,168 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
-  <div class="space-y-6 mt-4">
-    <!-- Encabezado y Sub-pestañas -->
+  <div class="space-y-5 mt-4 text-[#0F172A]">
+    <!-- Barra superior con sub-pestañas -->
     <div
-      class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+      class="bg-[#F8FAFC] border border-slate-200 rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
     >
       <div>
-        <h3 class="text-lg font-bold text-slate-900">Estadísticas de Jugadores</h3>
-        <p class="text-slate-500 text-sm">
-          Líderes de goleo y acumulación de tarjetas en el torneo.
-        </p>
+        <h3 class="text-base font-bold tracking-tight text-[#0F172A]">Estadísticas de Jugadores</h3>
+        <p class="text-xs text-[#64748B]">Goleadores y acumulación de tarjetas del torneo.</p>
       </div>
 
-      <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+      <div
+        class="flex gap-1.5 bg-white border border-slate-200 p-1 rounded-xl self-start sm:self-auto"
+      >
         <button
+          type="button"
           @click="subTab = 'goles'"
           :class="
-            subTab === 'goles'
-              ? 'bg-white text-indigo-600 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
+            subTab === 'goles' ? 'bg-[#A855F7] text-white' : 'text-[#64748B] hover:text-[#0F172A]'
           "
-          class="px-4 py-2 rounded-lg text-xs font-bold transition-all"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
-          ⚽ Tabla de Goleo
+          Tabla de Goleo
         </button>
         <button
+          type="button"
           @click="subTab = 'tarjetas'"
           :class="
             subTab === 'tarjetas'
-              ? 'bg-white text-indigo-600 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900'
+              ? 'bg-[#A855F7] text-white'
+              : 'text-[#64748B] hover:text-[#0F172A]'
           "
-          class="px-4 py-2 rounded-lg text-xs font-bold transition-all"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
         >
-          🟨 Fair Play (Tarjetas)
+          Fair Play (Tarjetas)
         </button>
       </div>
     </div>
 
     <!-- Cargando -->
-    <div v-if="loading" class="text-center py-12 text-slate-400 text-sm">
+    <div
+      v-if="loading"
+      class="py-12 text-center text-[#64748B] text-sm font-medium flex flex-col items-center justify-center gap-3"
+    >
+      <div
+        class="w-8 h-8 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin"
+      ></div>
       Cargando estadísticas...
     </div>
 
-    <!-- Contenido de las Tablas -->
-    <div v-else class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+    <!-- Tablas -->
+    <div v-else class="bg-[#FFFFFF] border border-slate-200 rounded-2xl overflow-x-auto">
       <!-- 1. TABLA DE GOLES -->
-      <table v-if="subTab === 'goles'" class="w-full text-left text-sm">
+      <table v-if="subTab === 'goles'" class="w-full text-left text-sm border-collapse">
         <thead
-          class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-bold uppercase"
+          class="bg-[#F8FAFC] border-b border-slate-200 text-[#64748B] text-[11px] font-semibold uppercase tracking-wider"
         >
           <tr>
-            <th class="py-3 px-6">#</th>
-            <th class="py-3 px-6">Jugador</th>
-            <th class="py-3 px-6">Equipo</th>
-            <th class="py-3 px-6 text-center">Goles</th>
+            <th class="py-3 px-5 w-14">#</th>
+            <th class="py-3 px-5">Jugador</th>
+            <th class="py-3 px-5">Equipo</th>
+            <th class="py-3 px-5 text-center w-24">Goles</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-slate-200">
           <tr v-if="topScorers.length === 0">
-            <td colspan="4" class="py-8 text-center text-slate-400 italic">
+            <td colspan="4" class="py-10 text-center text-[#64748B] text-xs italic">
               No hay goles registrados todavía.
             </td>
           </tr>
           <tr
             v-for="(player, index) in topScorers"
             :key="player.id"
-            class="hover:bg-slate-50/80 transition-colors"
+            class="bg-[#FFFFFF] hover:bg-purple-50/30 transition-colors"
           >
-            <td class="py-4 px-6 font-black text-slate-400 w-16">{{ index + 1 }}</td>
-            <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-3">
-              <div
-                class="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 overflow-hidden"
-              >
-                <img
-                  v-if="player.photo || player.foto"
-                  :src="getImageUrl(player.photo || player.foto)"
-                  class="w-full h-full object-cover"
-                />
-                <span v-else>{{
-                  (player.name || player.nombre || 'J').charAt(0).toUpperCase()
-                }}</span>
+            <td class="py-3.5 px-5 font-semibold text-[#64748B] text-xs">{{ index + 1 }}</td>
+            <td class="py-3.5 px-5 font-semibold text-[#0F172A]">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-[#F8FAFC] border border-slate-200 flex items-center justify-center font-bold text-[#A855F7] text-xs shrink-0 overflow-hidden"
+                >
+                  <img
+                    v-if="player.photo || player.foto"
+                    :src="getImageUrl(player.photo || player.foto)"
+                    class="w-full h-full object-cover"
+                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+                  />
+                  <span v-else>{{
+                    (player.name || player.nombre || 'J').charAt(0).toUpperCase()
+                  }}</span>
+                </div>
+                <span class="truncate">{{ player.name || player.nombre }}</span>
               </div>
-              {{ player.name || player.nombre }}
             </td>
-            <td class="py-4 px-6 text-slate-600 font-medium">{{ player.team_name }}</td>
-            <td class="py-4 px-6 text-center">
-              <span class="px-3 py-1 bg-indigo-50 text-indigo-700 font-black rounded-lg text-sm">{{
-                player.goals || 0
-              }}</span>
+            <td class="py-3.5 px-5 text-[#64748B] text-xs font-medium">{{ player.team_name }}</td>
+            <td class="py-3.5 px-5 text-center">
+              <span
+                class="inline-block px-2.5 py-1 bg-purple-50 border border-purple-200 text-[#A855F7] font-bold rounded-lg text-xs"
+              >
+                {{ player.goals || 0 }}
+              </span>
             </td>
           </tr>
         </tbody>
       </table>
 
       <!-- 2. TABLA DE TARJETAS -->
-      <table v-else class="w-full text-left text-sm">
+      <table v-else class="w-full text-left text-sm border-collapse">
         <thead
-          class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-bold uppercase"
+          class="bg-[#F8FAFC] border-b border-slate-200 text-[#64748B] text-[11px] font-semibold uppercase tracking-wider"
         >
           <tr>
-            <th class="py-4 px-6">#</th>
-            <th class="py-4 px-6">Jugador</th>
-            <th class="py-4 px-6">Equipo</th>
-            <th class="py-4 px-6 text-center">🟨 Amarillas</th>
-            <th class="py-4 px-6 text-center">🟥 Rojas</th>
+            <th class="py-3 px-5 w-14">#</th>
+            <th class="py-3 px-5">Jugador</th>
+            <th class="py-3 px-5">Equipo</th>
+            <th class="py-3 px-5 text-center w-28">
+              <span class="inline-flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-3.5 rounded-[2px] bg-[#EAB308] inline-block"></span>
+                Amarillas
+              </span>
+            </th>
+            <th class="py-3 px-5 text-center w-24">
+              <span class="inline-flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-3.5 rounded-[2px] bg-[#DC2626] inline-block"></span>
+                Rojas
+              </span>
+            </th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100">
+        <tbody class="divide-y divide-slate-200">
           <tr v-if="cardLeaders.length === 0">
-            <td colspan="5" class="py-8 text-center text-slate-400 italic">
+            <td colspan="5" class="py-10 text-center text-[#64748B] text-xs italic">
               No hay tarjetas registradas todavía.
             </td>
           </tr>
           <tr
             v-for="(player, index) in cardLeaders"
             :key="player.id"
-            class="hover:bg-slate-50/80 transition-colors"
+            class="bg-[#FFFFFF] hover:bg-purple-50/30 transition-colors"
           >
-            <td class="py-4 px-6 font-black text-slate-400 w-16">{{ index + 1 }}</td>
-            <td class="py-4 px-6 font-bold text-slate-900 flex items-center gap-3">
-              <div
-                class="w-9 h-9 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center font-bold text-indigo-700 text-xs shrink-0 overflow-hidden"
-              >
-                <img
-                  v-if="player.photo || player.foto"
-                  :src="getImageUrl(player.photo || player.foto)"
-                  class="w-full h-full object-cover"
-                />
-                <span v-else>{{
-                  (player.name || player.nombre || 'J').charAt(0).toUpperCase()
-                }}</span>
+            <td class="py-3.5 px-5 font-semibold text-[#64748B] text-xs">{{ index + 1 }}</td>
+            <td class="py-3.5 px-5 font-semibold text-[#0F172A]">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-8 h-8 rounded-full bg-[#F8FAFC] border border-slate-200 flex items-center justify-center font-bold text-[#A855F7] text-xs shrink-0 overflow-hidden"
+                >
+                  <img
+                    v-if="player.photo || player.foto"
+                    :src="getImageUrl(player.photo || player.foto)"
+                    class="w-full h-full object-cover"
+                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
+                  />
+                  <span v-else>{{
+                    (player.name || player.nombre || 'J').charAt(0).toUpperCase()
+                  }}</span>
+                </div>
+                <span class="truncate">{{ player.name || player.nombre }}</span>
               </div>
-              {{ player.name || player.nombre }}
             </td>
-            <td class="py-4 px-6 text-slate-600 font-medium">{{ player.team_name }}</td>
-            <td class="py-4 px-6 text-center font-black text-amber-500">
+            <td class="py-3.5 px-5 text-[#64748B] text-xs font-medium">{{ player.team_name }}</td>
+            <td class="py-3.5 px-5 text-center font-bold text-[#CA8A04] text-xs">
               {{ player.yellow_cards || 0 }}
             </td>
-            <td class="py-4 px-6 text-center font-black text-red-500">
+            <td class="py-3.5 px-5 text-center font-bold text-[#DC2626] text-xs">
               {{ player.red_cards || 0 }}
             </td>
           </tr>
@@ -159,7 +184,11 @@ const loading = ref(true)
 
 const getImageUrl = (path: string | null) => {
   if (!path) return ''
-  if (path.startsWith('http://') || path.startsWith('https://')) return path
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    if (path.startsWith('http://localhost/storage'))
+      return path.replace('http://localhost', 'http://localhost:8000')
+    return path
+  }
   return `http://localhost:8000/storage/${path}`
 }
 

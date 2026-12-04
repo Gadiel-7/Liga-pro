@@ -1,175 +1,173 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
   <div
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4"
   >
     <div
-      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+      class="bg-[#FFFFFF] border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden text-[#0F172A]"
     >
-      <!-- HEADER PREMIUM -->
+      <!-- HEADER -->
       <div
-        class="px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/70 dark:bg-slate-900/50"
+        class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-[#F8FAFC]"
       >
-        <div class="flex items-center gap-3">
-          <div
-            class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400 font-bold text-lg"
-          >
-            ⚡
-          </div>
-          <div>
-            <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-              Administración de Partido
-            </h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Configura marcadores, incidencias y alineaciones oficiales.
-            </p>
-          </div>
+        <div>
+          <h3 class="text-base font-bold text-[#0F172A] tracking-tight">
+            Administración de Partido
+          </h3>
+          <p class="text-xs text-[#64748B]">
+            Marcador oficial, alineaciones e incidencias del encuentro.
+          </p>
         </div>
         <button
+          type="button"
           @click="$emit('close')"
-          class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-bold transition-all cursor-pointer"
+          class="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-[#64748B] hover:text-[#0F172A] hover:border-[#A855F7] font-semibold transition-colors cursor-pointer"
+          aria-label="Cerrar modal"
         >
-          ✕
+          &times;
         </button>
       </div>
 
       <!-- BODY -->
-      <div
-        class="p-6 overflow-y-auto space-y-6 flex-1 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
-      >
-        <div v-if="loading" class="flex flex-col items-center justify-center py-16">
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 bg-[#FFFFFF] text-[#0F172A]">
+        <div v-if="loading" class="flex flex-col items-center justify-center py-14">
           <div
-            class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-3"
+            class="w-8 h-8 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin mb-3"
           ></div>
-          <p class="text-slate-500 text-sm font-medium">Cargando datos del encuentro...</p>
+          <p class="text-[#64748B] text-sm font-medium">Cargando datos del encuentro...</p>
         </div>
 
         <template v-else-if="match">
           <!-- 1. GENERALES Y ESTADO -->
           <div
-            class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800"
+            class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#F8FAFC] p-4 rounded-xl border border-slate-200"
           >
             <div>
               <label
-                class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5"
-                >Fecha y Hora</label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5"
               >
+                Fecha y Hora
+              </label>
               <input
                 type="datetime-local"
                 v-model="formData.date"
-                class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] focus:ring-2 focus:ring-[#A855F7] focus:border-[#A855F7] focus:outline-none"
               />
             </div>
             <div>
               <label
-                class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5"
-                >Sede</label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5"
               >
+                Sede
+              </label>
               <input
                 type="text"
                 v-model="formData.location"
                 placeholder="Campo Principal"
-                class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] focus:ring-2 focus:ring-[#A855F7] focus:border-[#A855F7] focus:outline-none"
               />
             </div>
             <div>
               <label
-                class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5"
-                >Estado</label
+                class="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1.5"
               >
+                Estado
+              </label>
               <select
                 v-model="formData.status"
-                class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A] focus:ring-2 focus:ring-[#A855F7] focus:border-[#A855F7] focus:outline-none"
               >
                 <option value="scheduled">Programado</option>
                 <option value="live">En Vivo</option>
                 <option value="completed">Finalizado</option>
+                <option value="postponed">Pospuesto</option>
               </select>
             </div>
           </div>
 
-          <!-- 2. MARCADOR FINAL -->
-          <div
-            class="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 p-5 rounded-2xl text-center space-y-4"
-          >
+          <!-- 2. MARCADOR OFICIAL -->
+          <div class="bg-[#F8FAFC] border border-slate-200 p-5 rounded-xl text-center space-y-4">
             <div>
               <span
-                class="text-xs font-black uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-3"
-                >Marcador Oficial</span
+                class="text-[11px] font-semibold uppercase tracking-wider text-[#A855F7] block mb-3"
               >
-              <div class="flex items-center justify-center gap-4">
-                <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-right">{{
-                  match.teamA?.name || match.team_a?.name
-                }}</span>
+                Marcador Oficial
+              </span>
+              <div class="flex items-center justify-center gap-3 sm:gap-4">
+                <span
+                  class="font-bold text-sm sm:text-base truncate max-w-36 text-right text-[#0F172A]"
+                >
+                  {{ match.teamA?.name || match.team_a?.name }}
+                </span>
                 <input
                   type="number"
                   v-model.number="formData.score_a"
                   min="0"
-                  class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
+                  class="w-16 text-center bg-white border border-slate-300 rounded-lg py-1.5 text-lg font-bold text-[#0F172A] focus:ring-2 focus:ring-[#A855F7] focus:outline-none"
                 />
-                <span class="text-slate-400 font-bold text-sm">VS</span>
+                <span class="text-[#64748B] font-semibold text-xs">VS</span>
                 <input
                   type="number"
                   v-model.number="formData.score_b"
                   min="0"
-                  class="w-16 text-center bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl py-2 text-xl font-black shadow-inner"
+                  class="w-16 text-center bg-white border border-slate-300 rounded-lg py-1.5 text-lg font-bold text-[#0F172A] focus:ring-2 focus:ring-[#A855F7] focus:outline-none"
                 />
-                <span class="font-extrabold text-sm sm:text-base truncate max-w-35 text-left">{{
-                  match.teamB?.name || match.team_b?.name
-                }}</span>
+                <span
+                  class="font-bold text-sm sm:text-base truncate max-w-36 text-left text-[#0F172A]"
+                >
+                  {{ match.teamB?.name || match.team_b?.name }}
+                </span>
               </div>
             </div>
 
             <!-- SHOOTOUTS (PUNTO EXTRA EN EMPATE) -->
-            <div
-              v-if="Number(formData.score_a ?? 0) === Number(formData.score_b ?? 0)"
-              class="pt-3 border-t border-indigo-200/60 dark:border-indigo-800/60 text-left space-y-3"
-            >
+            <div v-if="isDrawScore" class="pt-3 border-t border-slate-200 text-left space-y-3">
               <label
-                class="flex items-center justify-center gap-2 text-xs font-extrabold text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                class="flex items-center justify-center gap-2 text-xs font-semibold text-[#A855F7] cursor-pointer"
               >
                 <input
                   type="checkbox"
                   v-model="formData.has_shootouts"
-                  class="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                  class="rounded border-slate-300 text-[#A855F7] focus:ring-[#A855F7]"
                 />
                 Definido en Shootouts (Punto extra +1 pt)
               </label>
 
               <div
                 v-if="formData.has_shootouts"
-                class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white/80 dark:bg-slate-900/70 p-3 rounded-xl border border-indigo-100 dark:border-indigo-900/50"
+                class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3 rounded-lg border border-slate-200"
               >
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                  <label class="block text-[10px] font-semibold uppercase text-[#64748B] mb-1">
                     SO {{ match.teamA?.name || match.team_a?.name || 'Local' }}
                   </label>
                   <input
                     type="number"
                     min="0"
                     v-model.number="formData.shootout_score_a"
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                    class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-center text-[#0F172A]"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                  <label class="block text-[10px] font-semibold uppercase text-[#64748B] mb-1">
                     SO {{ match.teamB?.name || match.team_b?.name || 'Visitante' }}
                   </label>
                   <input
                     type="number"
                     min="0"
                     v-model.number="formData.shootout_score_b"
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-center"
+                    class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-center text-[#0F172A]"
                   />
                 </div>
 
                 <div>
-                  <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                  <label class="block text-[10px] font-semibold uppercase text-[#64748B] mb-1">
                     Ganador Punto Extra
                   </label>
                   <select
                     v-model="formData.shootout_winner_id"
-                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold"
+                    class="w-full bg-[#F8FAFC] border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#0F172A]"
                   >
                     <option :value="null">Seleccionar...</option>
                     <option :value="teamAId">
@@ -184,135 +182,129 @@
             </div>
           </div>
 
-          <!-- 3. ALINEACIONES (LIGUILLA) -->
-          <div class="space-y-4">
-            <div class="border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h4
-                class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider"
-              >
-                Alineaciones y Elegibilidad (Liguilla)
+          <!-- 3. ALINEACIONES -->
+          <div class="space-y-3">
+            <div class="border-b border-slate-200 pb-2">
+              <h4 class="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                Alineaciones y Elegibilidad
               </h4>
-              <p class="text-xs text-slate-500">
-                Selecciona los jugadores para acumular sus partidos jugados reglamentarios.
+              <p class="text-xs text-[#64748B]">
+                Selecciona titulares y suplentes para registrar sus partidos jugados.
               </p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- Local Lineup -->
-              <div
-                class="bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3"
-              >
+              <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 space-y-3">
                 <h5
-                  class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2"
+                  class="font-semibold text-xs uppercase tracking-wider text-[#0F172A] flex items-center gap-2"
                 >
-                  <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-[#A855F7]"></span>
                   {{ match.teamA?.name || match.team_a?.name }}
                 </h5>
                 <div>
-                  <span
-                    class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 block mb-1"
-                    >Titulares</span
-                  >
+                  <span class="text-[11px] font-semibold text-[#A855F7] block mb-1">Titulares</span>
                   <div
-                    class="max-h-32 overflow-y-auto space-y-1 bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-xs"
+                    class="max-h-32 overflow-y-auto space-y-1 bg-white p-2 rounded-lg border border-slate-200 text-xs"
                   >
                     <label
                       v-for="p in getPlayersForTeam(teamAId)"
                       :key="p.id"
-                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 rounded-md transition-colors"
                     >
                       <input
                         type="checkbox"
                         :value="p.id"
                         v-model="lineformData.home_starters"
-                        class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        class="rounded border-slate-300 text-[#A855F7] focus:ring-[#A855F7]"
                       />
-                      <span class="font-medium">#{{ p.number || '-' }} {{ p.name }}</span>
+                      <span class="font-medium text-[#0F172A]">
+                        #{{ p.number || '-' }} {{ p.name }}
+                      </span>
                     </label>
                   </div>
                 </div>
                 <div>
-                  <span
-                    class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block mb-1"
-                    >Suplentes que ingresaron</span
-                  >
+                  <span class="text-[11px] font-semibold text-[#16A34A] block mb-1">
+                    Suplentes que ingresaron
+                  </span>
                   <div
-                    class="max-h-28 overflow-y-auto space-y-1 bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-xs"
+                    class="max-h-28 overflow-y-auto space-y-1 bg-white p-2 rounded-lg border border-slate-200 text-xs"
                   >
                     <label
                       v-for="p in getPlayersForTeam(teamAId).filter(
                         (x: { id: number }) => !lineformData.home_starters.includes(x.id),
                       )"
                       :key="p.id"
-                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 rounded-md transition-colors"
                     >
                       <input
                         type="checkbox"
                         :value="p.id"
                         v-model="lineformData.home_substitutes"
-                        class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                        class="rounded border-slate-300 text-[#16A34A] focus:ring-[#16A34A]"
                       />
-                      <span class="font-medium">#{{ p.number || '-' }} {{ p.name }}</span>
+                      <span class="font-medium text-[#0F172A]">
+                        #{{ p.number || '-' }} {{ p.name }}
+                      </span>
                     </label>
                   </div>
                 </div>
               </div>
 
               <!-- Visitor Lineup -->
-              <div
-                class="bg-slate-50 dark:bg-slate-950/50 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 space-y-3"
-              >
+              <div class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 space-y-3">
                 <h5
-                  class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-2"
+                  class="font-semibold text-xs uppercase tracking-wider text-[#0F172A] flex items-center gap-2"
                 >
-                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="w-2 h-2 rounded-full bg-[#CA8A04]"></span>
                   {{ match.teamB?.name || match.team_b?.name }}
                 </h5>
                 <div>
-                  <span
-                    class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 block mb-1"
-                    >Titulares</span
-                  >
+                  <span class="text-[11px] font-semibold text-[#A855F7] block mb-1">Titulares</span>
                   <div
-                    class="max-h-32 overflow-y-auto space-y-1 bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-xs"
+                    class="max-h-32 overflow-y-auto space-y-1 bg-white p-2 rounded-lg border border-slate-200 text-xs"
                   >
                     <label
                       v-for="p in getPlayersForTeam(teamBId)"
                       :key="p.id"
-                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 rounded-md transition-colors"
                     >
                       <input
                         type="checkbox"
                         :value="p.id"
                         v-model="lineformData.away_starters"
-                        class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        class="rounded border-slate-300 text-[#A855F7] focus:ring-[#A855F7]"
                       />
-                      <span class="font-medium">#{{ p.number || '-' }} {{ p.name }}</span>
+                      <span class="font-medium text-[#0F172A]">
+                        #{{ p.number || '-' }} {{ p.name }}
+                      </span>
                     </label>
                   </div>
                 </div>
                 <div>
-                  <span
-                    class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 block mb-1"
-                    >Suplentes que ingresaron</span
-                  >
+                  <span class="text-[11px] font-semibold text-[#16A34A] block mb-1">
+                    Suplentes que ingresaron
+                  </span>
                   <div
-                    class="max-h-28 overflow-y-auto space-y-1 bg-white dark:bg-slate-900 p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs shadow-xs"
+                    class="max-h-28 overflow-y-auto space-y-1 bg-white p-2 rounded-lg border border-slate-200 text-xs"
                   >
                     <label
                       v-for="p in getPlayersForTeam(teamBId).filter(
                         (x: { id: number }) => !lineformData.away_starters.includes(x.id),
                       )"
                       :key="p.id"
-                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                      class="flex items-center gap-2 cursor-pointer p-1.5 hover:bg-slate-50 rounded-md transition-colors"
                     >
                       <input
                         type="checkbox"
                         :value="p.id"
                         v-model="lineformData.away_substitutes"
-                        class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                        class="rounded border-slate-300 text-[#16A34A] focus:ring-[#16A34A]"
                       />
-                      <span class="font-medium">#{{ p.number || '-' }} {{ p.name }}</span>
+                      <span class="font-medium text-[#0F172A]">
+                        #{{ p.number || '-' }} {{ p.name }}
+                      </span>
                     </label>
                   </div>
                 </div>
@@ -321,26 +313,160 @@
           </div>
 
           <!-- 4. INCIDENCIAS -->
-          <div class="space-y-3 pt-2">
-            <div
-              class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2"
-            >
-              <h4
-                class="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider"
-              >
-                Incidencias (Goles y Tarjetas)
-              </h4>
+          <div class="space-y-3 pt-1">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-2 gap-3">
+              <div>
+                <h4 class="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                  Incidencias (Goles y Tarjetas)
+                </h4>
+                <p class="text-[11px] text-[#64748B]">
+                  {{
+                    isLiveMatch
+                      ? 'Registro rápido para goles o tarjetas durante el encuentro.'
+                      : 'Carga rápida de goles por jugador o gestión manual de eventos.'
+                  }}
+                </p>
+              </div>
               <button
+                type="button"
                 @click="addEvent"
-                class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-3 py-1.5 rounded-xl font-bold hover:bg-indigo-100 transition-colors cursor-pointer"
+                class="text-xs bg-purple-50 border border-purple-200 text-[#A855F7] px-3 py-1.5 rounded-lg font-semibold hover:bg-purple-100 transition-colors cursor-pointer shrink-0"
               >
-                + Añadir Incidencia
+                + Fila Manual
               </button>
+            </div>
+
+            <!-- MODO EN VIVO -->
+            <div
+              v-if="isLiveMatch"
+              class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 space-y-3"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#A855F7]">
+                  Registro Rápido en Vivo
+                </span>
+                <span class="text-[11px] text-[#64748B]">Gol o tarjeta</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <select
+                  v-model="liveQuickForm.type"
+                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A]"
+                >
+                  <option value="goal">Gol</option>
+                  <option value="yellow_card">Tarjeta Amarilla</option>
+                  <option value="red_card">Tarjeta Roja</option>
+                </select>
+
+                <select
+                  v-model="liveQuickForm.team_id"
+                  @change="liveQuickForm.player_id = null"
+                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A]"
+                >
+                  <option :value="teamAId">{{ match.teamA?.name || match.team_a?.name }}</option>
+                  <option :value="teamBId">{{ match.teamB?.name || match.team_b?.name }}</option>
+                </select>
+
+                <select
+                  v-model="liveQuickForm.player_id"
+                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A]"
+                >
+                  <option :value="null">Jugador...</option>
+                  <option
+                    v-for="p in getPlayersForTeam(liveQuickForm.team_id)"
+                    :key="p.id"
+                    :value="p.id"
+                  >
+                    #{{ p.number || '-' }} {{ p.name }}
+                  </option>
+                </select>
+
+                <div class="flex items-center gap-2">
+                  <input
+                    type="number"
+                    v-model.number="liveQuickForm.minute"
+                    placeholder="Min"
+                    min="1"
+                    max="120"
+                    class="w-16 bg-white border border-slate-300 rounded-lg px-2 py-2 text-xs font-medium text-center text-[#0F172A]"
+                  />
+                  <button
+                    type="button"
+                    @click="applyLiveQuickIncident"
+                    class="flex-1 bg-[#A855F7] hover:bg-[#9333EA] text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Agregar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODO EDICIÓN / POST-PARTIDO -->
+            <div v-else class="bg-[#F8FAFC] border border-slate-200 rounded-xl p-4 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#A855F7]">
+                  Carga Rápida de Goles por Jugador
+                </span>
+                <label
+                  class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748B] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    v-model="bulkGoalsForm.syncScore"
+                    class="rounded border-slate-300 text-[#A855F7] focus:ring-[#A855F7]"
+                  />
+                  Actualizar marcador automáticamente
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                <select
+                  v-model="bulkGoalsForm.team_id"
+                  @change="bulkGoalsForm.player_id = null"
+                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A]"
+                >
+                  <option :value="teamAId">{{ match.teamA?.name || match.team_a?.name }}</option>
+                  <option :value="teamBId">{{ match.teamB?.name || match.team_b?.name }}</option>
+                </select>
+
+                <select
+                  v-model="bulkGoalsForm.player_id"
+                  class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-[#0F172A]"
+                >
+                  <option :value="null">Selecciona Jugador...</option>
+                  <option
+                    v-for="p in getPlayersForTeam(bulkGoalsForm.team_id)"
+                    :key="p.id"
+                    :value="p.id"
+                  >
+                    #{{ p.number || '-' }} {{ p.name }}
+                  </option>
+                </select>
+
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-medium text-[#64748B] shrink-0">Goles:</span>
+                  <input
+                    type="number"
+                    v-model.number="bulkGoalsForm.quantity"
+                    min="1"
+                    max="50"
+                    class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-center text-[#0F172A]"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  @click="applyBulkGoals"
+                  class="bg-[#A855F7] hover:bg-[#9333EA] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer"
+                >
+                  + Añadir Goles
+                </button>
+              </div>
             </div>
 
             <div
               v-if="formData.events.length === 0"
-              class="text-center py-6 text-xs text-slate-400 italic bg-slate-50 dark:bg-slate-950/50 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800"
+              class="text-center py-5 text-xs text-[#64748B] italic bg-[#F8FAFC] rounded-xl border border-dashed border-slate-300"
             >
               Sin incidencias registradas en este encuentro
             </div>
@@ -348,21 +474,21 @@
             <div
               v-for="(event, index) in formData.events"
               :key="index"
-              class="flex items-center gap-2 bg-slate-50 dark:bg-slate-950/50 p-2.5 rounded-xl border border-slate-200/80 dark:border-slate-800"
+              class="flex items-center gap-2 bg-[#F8FAFC] p-2.5 rounded-lg border border-slate-200"
             >
               <select
                 v-model="event.type"
-                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-semibold flex-1"
+                class="bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium text-[#0F172A] flex-1"
               >
-                <option value="goal">⚽ Gol</option>
-                <option value="yellow_card">🟨 Amarilla</option>
-                <option value="red_card">🟥 Roja</option>
+                <option value="goal">Gol</option>
+                <option value="yellow_card">Amarilla</option>
+                <option value="red_card">Roja</option>
               </select>
 
               <select
                 v-model="event.team_id"
                 @change="event.player_id = null"
-                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-semibold flex-1"
+                class="bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium text-[#0F172A] flex-1"
               >
                 <option :value="teamAId">{{ match.teamA?.name || match.team_a?.name }}</option>
                 <option :value="teamBId">{{ match.teamB?.name || match.team_b?.name }}</option>
@@ -370,7 +496,7 @@
 
               <select
                 v-model="event.player_id"
-                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-semibold flex-1"
+                class="bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium text-[#0F172A] flex-1"
               >
                 <option :value="null">Selecciona Jugador...</option>
                 <option v-for="p in getPlayersForTeam(event.team_id)" :key="p.id" :value="p.id">
@@ -382,16 +508,18 @@
                 type="number"
                 v-model.number="event.minute"
                 placeholder="Min"
-                class="w-16 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-semibold text-center"
+                class="w-16 bg-white border border-slate-300 rounded-lg p-2 text-xs font-medium text-center text-[#0F172A]"
                 min="1"
                 max="120"
               />
 
               <button
+                type="button"
                 @click="removeEvent(index)"
-                class="text-red-500 hover:text-red-700 font-bold px-2 cursor-pointer text-sm"
+                class="text-[#DC2626] hover:opacity-80 font-semibold px-2 cursor-pointer text-sm"
+                aria-label="Eliminar incidencia"
               >
-                ✕
+                &times;
               </button>
             </div>
           </div>
@@ -399,19 +527,19 @@
       </div>
 
       <!-- FOOTER -->
-      <div
-        class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 bg-slate-50/70 dark:bg-slate-900/50"
-      >
+      <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-3 bg-[#F8FAFC]">
         <button
+          type="button"
           @click="$emit('close')"
-          class="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 transition-colors cursor-pointer"
+          class="px-4 py-2 rounded-lg text-xs font-semibold text-[#64748B] hover:bg-slate-200/70 hover:text-[#0F172A] transition-colors cursor-pointer"
         >
           Cancelar
         </button>
         <button
+          type="button"
           @click="saveMatch"
           :disabled="saving || loading || !match"
-          class="px-6 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-600/30 transition-all cursor-pointer disabled:opacity-50"
+          class="px-5 py-2 rounded-lg text-xs font-semibold bg-[#A855F7] hover:bg-[#9333EA] text-white shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
         >
           {{ saving ? 'Guardando cambios...' : 'Guardar Partido' }}
         </button>
@@ -421,7 +549,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import api from '../../../services/api'
 
 const props = defineProps<{ matchId: number }>()
@@ -453,9 +581,116 @@ const lineformData = ref({
 
 const teamAId = computed(() => match.value?.team_a_id || match.value?.teamA?.id)
 const teamBId = computed(() => match.value?.team_b_id || match.value?.teamB?.id)
+const isLiveMatch = computed(() => formData.value.status === 'live')
 const isDrawScore = computed(
   () => Number(formData.value.score_a ?? 0) === Number(formData.value.score_b ?? 0),
 )
+
+const liveQuickForm = ref({
+  type: 'goal' as 'goal' | 'yellow_card' | 'red_card',
+  team_id: null as number | null,
+  player_id: null as number | null,
+  minute: null as number | null,
+})
+
+const bulkGoalsForm = ref({
+  team_id: null as number | null,
+  player_id: null as number | null,
+  quantity: 1,
+  syncScore: true,
+})
+
+watch(
+  [teamAId, teamBId],
+  ([aId, bId]) => {
+    const defaultTeam = aId || bId || null
+    if (!liveQuickForm.value.team_id) liveQuickForm.value.team_id = defaultTeam
+    if (!bulkGoalsForm.value.team_id) bulkGoalsForm.value.team_id = defaultTeam
+  },
+  { immediate: true },
+)
+
+const formatDateForInput = (rawDate: string | null | undefined): string => {
+  if (!rawDate) return ''
+
+  const cleanMatch = String(rawDate)
+    .trim()
+    .match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/)
+  if (cleanMatch && !String(rawDate).endsWith('Z') && !/[+-]\d{2}:?\d{2}$/.test(String(rawDate))) {
+    return `${cleanMatch[1]}T${cleanMatch[2]}`
+  }
+
+  const d = new Date(rawDate)
+  if (isNaN(d.getTime())) return ''
+
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const syncScoreFromEvents = () => {
+  const goalsA = formData.value.events.filter(
+    (e) => e.type === 'goal' && Number(e.team_id) === Number(teamAId.value),
+  ).length
+  const goalsB = formData.value.events.filter(
+    (e) => e.type === 'goal' && Number(e.team_id) === Number(teamBId.value),
+  ).length
+  formData.value.score_a = goalsA
+  formData.value.score_b = goalsB
+}
+
+const applyLiveQuickIncident = () => {
+  if (!liveQuickForm.value.player_id) {
+    alert('Selecciona un jugador para registrar la incidencia.')
+    return
+  }
+
+  const targetTeam = liveQuickForm.value.team_id || teamAId.value
+  formData.value.events.push({
+    type: liveQuickForm.value.type,
+    team_id: targetTeam,
+    player_id: liveQuickForm.value.player_id,
+    minute: liveQuickForm.value.minute ?? null,
+  })
+
+  if (liveQuickForm.value.type === 'goal') {
+    if (Number(targetTeam) === Number(teamAId.value)) {
+      formData.value.score_a = Number(formData.value.score_a ?? 0) + 1
+    } else if (Number(targetTeam) === Number(teamBId.value)) {
+      formData.value.score_b = Number(formData.value.score_b ?? 0) + 1
+    }
+  }
+
+  liveQuickForm.value.player_id = null
+  liveQuickForm.value.minute = null
+}
+
+const applyBulkGoals = () => {
+  const qty = Number(bulkGoalsForm.value.quantity || 0)
+  if (!bulkGoalsForm.value.player_id) {
+    alert('Selecciona un jugador para asignar los goles.')
+    return
+  }
+  if (!Number.isInteger(qty) || qty < 1) {
+    alert('Ingresa una cantidad válida de goles (mínimo 1).')
+    return
+  }
+
+  const targetTeam = bulkGoalsForm.value.team_id || teamAId.value
+  for (let i = 0; i < qty; i++) {
+    formData.value.events.push({
+      type: 'goal',
+      team_id: targetTeam,
+      player_id: bulkGoalsForm.value.player_id,
+      minute: null,
+    })
+  }
+
+  if (bulkGoalsForm.value.syncScore) {
+    syncScoreFromEvents()
+  }
+
+  bulkGoalsForm.value.quantity = 1
+}
 
 const fetchMatchData = async () => {
   try {
@@ -466,14 +701,8 @@ const fetchMatchData = async () => {
 
     if (!match.value) return
 
-    let formattedDate = ''
-    if (match.value.date) {
-      const d = new Date(match.value.date)
-      if (!isNaN(d.getTime())) formattedDate = d.toISOString().slice(0, 16)
-    }
-
     formData.value = {
-      date: formattedDate,
+      date: formatDateForInput(match.value.date),
       location: match.value.location || '',
       status: match.value.status || 'scheduled',
       score_a: match.value.score_a ?? 0,
@@ -491,6 +720,9 @@ const fetchMatchData = async () => {
           }))
         : [],
     }
+
+    liveQuickForm.value.team_id = teamAId.value || teamBId.value || null
+    bulkGoalsForm.value.team_id = teamAId.value || teamBId.value || null
 
     if (match.value.match_players || resData?.match_players) {
       const players = match.value.match_players || resData.match_players
@@ -511,11 +743,11 @@ const fetchMatchData = async () => {
   }
 }
 
-const getPlayersForTeam = (teamId: number) => {
-  if (!match.value) return []
-  if (teamId === teamAId.value)
+const getPlayersForTeam = (teamId: number | null) => {
+  if (!match.value || !teamId) return []
+  if (Number(teamId) === Number(teamAId.value))
     return match.value.teamA?.players || match.value.team_a?.players || []
-  if (teamId === teamBId.value)
+  if (Number(teamId) === Number(teamBId.value))
     return match.value.teamB?.players || match.value.team_b?.players || []
   return []
 }

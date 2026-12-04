@@ -1,32 +1,44 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Player;
 use App\Models\Team;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class StatisticsController extends Controller
 {
     /**
-     * Obtener un resumen general de estadísticas (Top goleadores y rendimiento de equipos) (Público).
+     * Obtener un resumen general de estadísticas (Top 10 goleadores y rendimiento de equipos) (Público).
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $topScorers = Player::with('team')
-            ->orderBy('goals', 'desc')
-            ->take(5)
-            ->get();
+        $leagueId = $request->query('league_id') ?? $request->query('league');
 
-        $teamsPerformance = Team::withCount('players')
-            ->get();
+        $scorersQuery = Player::with('team')
+            ->orderBy('goals', 'desc');
+
+        $teamsQuery = Team::withCount('players');
+
+        if ($leagueId) {
+            $scorersQuery->whereHas('team', function ($query) use ($leagueId) {
+                $query->where('league_id', $leagueId);
+            });
+
+            $teamsQuery->where('league_id', $leagueId);
+        }
+
+        $topScorers = $scorersQuery->take(10)->get();
+        $teamsPerformance = $teamsQuery->get();
 
         return response()->json([
             'success' => true,
             'data' => [
                 'top_scorers' => $topScorers,
                 'teams_performance' => $teamsPerformance,
-            ]
+            ],
         ], 200);
     }
 
@@ -54,8 +66,8 @@ class StatisticsController extends Controller
                     'red_cards' => $player->red_cards ?? 0,
                     'matches_played' => $matchesPlayed,
                     'goals_per_match' => $goalsPerMatch,
-                ]
-            ]
+                ],
+            ],
         ], 200);
     }
 }

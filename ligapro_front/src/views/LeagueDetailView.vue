@@ -4,40 +4,41 @@
     <div class="mb-6">
       <router-link
         to="/dashboard"
-        class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-indigo-600 transition-colors"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-[#64748B] hover:text-[#A855F7] transition-colors"
       >
-        &larr;
+        &larr; Volver al Dashboard
       </router-link>
     </div>
 
     <!-- Loading -->
     <div v-if="loading" class="flex flex-col items-center justify-center py-20">
       <div
-        class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"
+        class="w-10 h-10 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin"
       ></div>
-      <p class="mt-4 text-slate-500 font-medium text-sm">Cargando información de la liga...</p>
+      <p class="mt-4 text-[#64748B] font-medium text-sm">Cargando información de la liga...</p>
     </div>
 
     <!-- Error -->
     <div
       v-else-if="error"
-      class="bg-red-50 border border-red-200 text-red-700 p-6 rounded-xl text-center"
+      class="bg-red-50 border border-red-200 text-[#0F172A] p-6 rounded-2xl text-center"
     >
-      <p class="font-semibold mb-2">{{ error }}</p>
+      <p class="font-semibold mb-2 text-[#DC2626]">{{ error }}</p>
       <router-link
         to="/dashboard"
-        class="text-xs bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1.5 rounded-lg transition-colors inline-block mt-2"
+        class="text-xs bg-white hover:bg-slate-50 border border-red-200 text-[#0F172A] font-bold px-4 py-2 rounded-xl transition-colors inline-block mt-2"
       >
+        Ir al Dashboard
       </router-link>
     </div>
 
     <!-- Contenido Principal -->
-    <div v-else-if="liga">
+    <div v-else-if="liga" class="text-[#0F172A]">
       <!-- Encabezado de la Liga -->
       <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div class="flex items-center gap-4">
           <div
-            class="w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 font-black text-2xl shrink-0 overflow-hidden shadow-sm"
+            class="w-14 h-14 bg-[#F8FAFC] border border-purple-200 rounded-2xl flex items-center justify-center text-[#A855F7] font-black text-2xl shrink-0 overflow-hidden shadow-2xs"
           >
             <img
               v-if="liga.logo"
@@ -46,22 +47,24 @@
               class="w-full h-full object-cover"
               @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
             />
-            <span v-else></span>
+            <span v-else>🏆</span>
           </div>
           <div>
-            <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h1 class="text-3xl font-extrabold text-[#0F172A] tracking-tight">
               {{ liga.nombre || liga.name }}
             </h1>
-            <p class="text-slate-500 text-sm mt-1"></p>
+            <p v-if="liga.description || liga.descripcion" class="text-[#64748B] text-sm mt-1">
+              {{ liga.description || liga.descripcion }}
+            </p>
           </div>
         </div>
 
         <!-- Acciones del Encabezado -->
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
           <!-- Botón Editar Liga -->
           <button
             @click="showEditLeagueModal = true"
-            class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+            class="bg-[#F8FAFC] hover:bg-white text-[#0F172A] border border-slate-200 hover:border-[#A855F7] font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
           >
             <span>⚙️</span> Editar Liga
           </button>
@@ -70,7 +73,7 @@
           <button
             v-if="activeTab === 'equipos'"
             @click="showTeamModal = true"
-            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm text-sm transition-all shrink-0 cursor-pointer"
+            class="bg-[#A855F7] hover:bg-[#9333EA] text-white font-semibold px-5 py-2.5 rounded-xl shadow-lg shadow-purple-500/20 text-sm transition-all shrink-0 cursor-pointer"
           >
             + Registrar Nuevo Equipo
           </button>
@@ -83,10 +86,10 @@
           @click="activeTab = 'equipos'"
           :class="
             activeTab === 'equipos'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#A855F7] text-[#A855F7]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           "
-          class="pb-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer"
+          class="pb-3 border-b-2 font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
           Equipos
         </button>
@@ -95,10 +98,10 @@
           @click="activeTab = 'partidos'"
           :class="
             activeTab === 'partidos'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#A855F7] text-[#A855F7]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           "
-          class="pb-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer"
+          class="pb-3 border-b-2 font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
           Partidos
         </button>
@@ -108,10 +111,10 @@
           @click="activeTab = 'clasificacion'"
           :class="
             activeTab === 'clasificacion'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#A855F7] text-[#A855F7]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           "
-          class="pb-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer"
+          class="pb-3 border-b-2 font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
           Clasificación
         </button>
@@ -121,10 +124,10 @@
           @click="activeTab = 'estadisticas'"
           :class="
             activeTab === 'estadisticas'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#A855F7] text-[#A855F7]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           "
-          class="pb-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer"
+          class="pb-3 border-b-2 font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
           Estadísticas
         </button>
@@ -133,10 +136,10 @@
           @click="activeTab = 'resumen'"
           :class="
             activeTab === 'resumen'
-              ? 'border-indigo-600 text-indigo-600'
-              : 'border-transparent text-slate-500 hover:text-slate-700'
+              ? 'border-[#A855F7] text-[#A855F7]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
           "
-          class="pb-3 border-b-2 font-medium text-sm whitespace-nowrap transition-colors cursor-pointer"
+          class="pb-3 border-b-2 font-semibold text-sm whitespace-nowrap transition-colors cursor-pointer"
         >
           Resumen
         </button>
@@ -150,18 +153,20 @@
       <div v-if="activeTab === 'equipos'">
         <div
           v-if="equipos.length === 0"
-          class="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-sm"
+          class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-12 text-center shadow-sm"
         >
           <div
-            class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold"
-          ></div>
-          <h3 class="text-lg font-bold text-slate-900 mb-1">No hay equipos registrados</h3>
-          <p class="text-slate-500 text-sm max-w-md mx-auto mb-6">
+            class="w-16 h-16 bg-white border border-purple-200 text-[#A855F7] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold"
+          >
+            ⚽
+          </div>
+          <h3 class="text-lg font-bold text-[#0F172A] mb-1">No hay equipos registrados</h3>
+          <p class="text-[#64748B] text-sm max-w-md mx-auto mb-6">
             Esta liga aún no tiene clubes asignados.
           </p>
           <button
             @click="showTeamModal = true"
-            class="bg-indigo-600 text-white font-semibold px-4 py-2 rounded-lg text-sm hover:bg-indigo-700 transition-colors cursor-pointer"
+            class="bg-[#A855F7] text-white font-semibold px-4 py-2 rounded-xl text-sm hover:bg-[#9333EA] transition-colors cursor-pointer"
           >
             Agregar el primer equipo
           </button>
@@ -171,7 +176,7 @@
           <div
             v-for="equipo in equipos"
             :key="equipo.id"
-            class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-indigo-300 transition-all flex items-center justify-between gap-4"
+            class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 shadow-sm hover:border-[#A855F7] transition-all flex items-center justify-between gap-4 group"
           >
             <!-- Contenedor con clic para ver detalles del equipo -->
             <div
@@ -179,7 +184,7 @@
               class="flex items-center gap-4 cursor-pointer flex-1 overflow-hidden"
             >
               <div
-                class="w-16 h-16 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center text-indigo-600 font-black text-xl shrink-0 overflow-hidden shadow-2xs"
+                class="w-16 h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center text-[#A855F7] font-black text-xl shrink-0 overflow-hidden"
               >
                 <img
                   v-if="equipo.logo"
@@ -193,10 +198,12 @@
               </div>
 
               <div class="overflow-hidden">
-                <h3 class="font-bold text-slate-900 text-lg truncate">
+                <h3
+                  class="font-bold text-[#0F172A] group-hover:text-[#A855F7] transition-colors text-lg truncate"
+                >
                   {{ equipo.nombre || equipo.name }}
                 </h3>
-                <p v-if="equipo.location" class="text-xs text-slate-500 truncate mt-1">
+                <p v-if="equipo.location" class="text-xs text-[#64748B] truncate mt-1">
                   📍 {{ equipo.location }}
                 </p>
               </div>
@@ -205,7 +212,7 @@
             <!-- Botón para editar equipo -->
             <button
               @click.stop="openEditTeam(equipo.id)"
-              class="p-2.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 transition-colors cursor-pointer shrink-0"
+              class="p-2.5 rounded-xl bg-white hover:bg-[#A855F7] text-[#64748B] hover:text-white border border-slate-200 hover:border-[#A855F7] transition-colors cursor-pointer shrink-0"
               title="Editar Equipo"
             >
               ✏️

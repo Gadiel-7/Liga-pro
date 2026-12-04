@@ -13,9 +13,9 @@ class Team extends Model
         'name',
         'tag',
         'logo',
-        'league_id',    
-        'category_id',  
-        'user_id',      
+        'league_id',
+        'category_id',
+        'user_id',
     ];
 
     public function league()

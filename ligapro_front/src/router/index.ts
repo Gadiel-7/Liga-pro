@@ -21,13 +21,11 @@ const router = createRouter({
     },
 
     // --- Rutas del Aficionado (Solo Lectura) ---
-
     {
       path: '/aficionado/profile',
       name: 'aficionado-profile',
       component: () => import('../views/FanProfileView.vue'),
     },
-
     {
       path: '/explorer',
       name: 'explorer',
@@ -39,11 +37,15 @@ const router = createRouter({
       component: () => import('../views/AficionadoMatchesView.vue'),
     },
     {
+      path: '/aficionado/league/matches',
+      name: 'aficionado-league-matches',
+      component: () => import('../views/LeagueMatchesAficionadoView.vue'),
+    },
+    {
       path: '/league/matches',
       name: 'league-matches',
       component: () => import('../views/LeagueMatchesAficionadoView.vue'),
     },
-
     {
       path: '/aficionado/leagues/:id',
       name: 'league-detail-aficionado',
@@ -53,6 +55,16 @@ const router = createRouter({
       path: '/aficionado/teams/:id',
       name: 'aficionado-team-detail',
       component: () => import('../views/AficionadoTeamDetailView.vue'),
+    },
+    {
+      path: '/aficionado/standings',
+      name: 'aficionado-standings',
+      component: () => import('../views/AficionadoStandingsAndStatsView.vue'),
+    },
+    {
+      path: '/aficionado/statistics',
+      name: 'aficionado-statistics',
+      component: () => import('../views/AficionadoStandingsAndStatsView.vue'),
     },
     {
       path: '/standings',

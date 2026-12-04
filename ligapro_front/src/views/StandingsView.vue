@@ -1,44 +1,27 @@
+<!-- eslint-disable @typescript-eslint/no-explicit-any -->
 <template>
   <div
-    class="bg-slate-950 text-white rounded-3xl p-6 shadow-2xl border border-slate-800/80 mt-4 overflow-hidden relative"
+    class="bg-[#F8FAFC] text-[#0F172A] rounded-2xl p-6 shadow-xs border border-slate-200 mt-4 overflow-hidden relative"
   >
-    <!-- Efecto visual de fondo -->
+    <!-- Leyenda de clasificación -->
     <div
-      class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"
-    ></div>
-
-    <!-- Título de la sección -->
-    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800/80">
-      <div class="flex items-center gap-3">
-        <div
-          class="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-lg"
-        >
-          🏆
-        </div>
-        <div>
-          <h3 class="font-extrabold text-lg tracking-tight text-white">Tabla General</h3>
-          <p class="text-xs text-slate-400">Clasificación oficial y estadísticas del torneo</p>
-        </div>
+      class="flex items-center justify-end gap-4 mb-4 pb-3 border-b border-slate-200 text-[11px] font-semibold text-[#64748B]"
+    >
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#16A34A]"></span> Liguilla
       </div>
-
-      <!-- Leyenda rápida -->
-      <div class="hidden sm:flex items-center gap-4 text-[11px] font-semibold text-slate-400">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Liguilla
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span> Zona Media
-        </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-[#A855F7]"></span> Zona Media
       </div>
     </div>
 
     <!-- Indicador de Carga -->
     <div
       v-if="loading"
-      class="py-20 text-center text-slate-400 text-sm font-medium flex flex-col items-center justify-center gap-3"
+      class="py-20 text-center text-[#64748B] text-sm font-medium flex flex-col items-center justify-center gap-3"
     >
       <div
-        class="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"
+        class="w-8 h-8 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin"
       ></div>
       Calculando tabla de posiciones...
     </div>
@@ -48,10 +31,10 @@
         <!-- Encabezados de la Tabla -->
         <thead>
           <tr
-            class="text-slate-400 text-xs font-bold uppercase tracking-wider border-b border-slate-800/80"
+            class="text-[#64748B] text-xs font-semibold uppercase tracking-wider border-b border-slate-200"
           >
             <th class="py-3 px-3 text-center w-12">#</th>
-            <th class="py-3 px-4">Club / Equipo</th>
+            <th class="py-3 px-4">Equipo</th>
             <th class="py-3 px-3 text-center w-12" title="Partidos Jugados">JJ</th>
             <th class="py-3 px-3 text-center w-12" title="Partidos Ganados">G</th>
             <th class="py-3 px-3 text-center w-12" title="Partidos Empatados">E</th>
@@ -59,14 +42,14 @@
             <th class="py-3 px-3 text-center w-16" title="Goles a Favor">GF</th>
             <th class="py-3 px-3 text-center w-16" title="Goles en Contra">GC</th>
             <th class="py-3 px-3 text-center w-16" title="Diferencia de Goles">DG</th>
-            <th class="py-3 px-4 text-center font-black text-white w-20">Pts</th>
+            <th class="py-3 px-4 text-center font-bold text-[#0F172A] w-20">Pts</th>
           </tr>
         </thead>
 
         <!-- Cuerpo de la Tabla -->
-        <tbody class="divide-y divide-slate-900/80">
+        <tbody class="divide-y divide-slate-200">
           <tr v-if="standings.length === 0">
-            <td colspan="10" class="py-12 text-center text-slate-500 italic">
+            <td colspan="10" class="py-12 text-center text-[#64748B] italic">
               No hay equipos registrados o partidos jugados en esta liga.
             </td>
           </tr>
@@ -74,26 +57,24 @@
           <tr
             v-for="(team, index) in standings"
             :key="team.id"
-            class="hover:bg-slate-900/60 transition-all duration-150 group"
+            @click="goToTeamProfile(team.id)"
+            class="bg-[#FFFFFF] hover:bg-purple-50/40 transition-colors duration-150 group cursor-pointer"
           >
             <!-- Posición con barra lateral indicadora -->
             <td class="py-4 px-3 text-center relative">
-              <!-- Indicador de zona (Top 4 o Top 8 verde, resto gris) -->
               <div
                 class="absolute left-0 top-2 bottom-2 w-1 rounded-r-full"
-                :class="
-                  index < 4 ? 'bg-emerald-500' : index < 8 ? 'bg-indigo-500' : 'bg-transparent'
-                "
+                :class="index < 4 ? 'bg-[#16A34A]' : index < 8 ? 'bg-[#A855F7]' : 'bg-transparent'"
               ></div>
               <span
                 :class="[
                   index === 0
-                    ? 'bg-amber-400 text-slate-950 font-black shadow-amber-400/20 shadow-md'
+                    ? 'bg-[#A855F7] text-white font-bold shadow-xs'
                     : index < 4
-                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-slate-900 text-slate-400 border border-slate-800',
+                      ? 'bg-green-50 text-[#16A34A] border border-green-200'
+                      : 'bg-[#F8FAFC] text-[#64748B] border border-slate-200',
                 ]"
-                class="w-7 h-7 rounded-xl font-bold text-xs inline-flex items-center justify-center transition-transform group-hover:scale-105"
+                class="w-7 h-7 rounded-lg font-semibold text-xs inline-flex items-center justify-center transition-transform group-hover:scale-105"
               >
                 {{ index + 1 }}
               </span>
@@ -103,7 +84,7 @@
             <td class="py-4 px-4">
               <div class="flex items-center gap-3.5">
                 <div
-                  class="w-9 h-9 rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0 shadow-inner group-hover:border-indigo-500/50 transition-colors"
+                  class="w-9 h-9 rounded-xl bg-[#F8FAFC] border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#A855F7] transition-colors"
                 >
                   <img
                     v-if="team.logo"
@@ -111,13 +92,13 @@
                     class="w-full h-full object-cover"
                     @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
                   />
-                  <span v-else class="text-xs font-black text-indigo-400">
+                  <span v-else class="text-xs font-bold text-[#A855F7]">
                     {{ (team.name || 'E').charAt(0).toUpperCase() }}
                   </span>
                 </div>
                 <div>
                   <span
-                    class="font-bold text-slate-100 text-sm tracking-wide block group-hover:text-indigo-400 transition-colors"
+                    class="font-semibold text-[#0F172A] text-sm tracking-tight block group-hover:text-[#A855F7] transition-colors"
                   >
                     {{ team.name }}
                   </span>
@@ -126,18 +107,18 @@
             </td>
 
             <!-- Estadísticas (JJ, G, E, P, GF, GC, DG, Pts) -->
-            <td class="py-4 px-3 text-center text-slate-300 font-semibold text-xs">{{ team.j }}</td>
-            <td class="py-4 px-3 text-center text-emerald-400 font-semibold text-xs">
+            <td class="py-4 px-3 text-center text-[#0F172A] font-semibold text-xs">{{ team.j }}</td>
+            <td class="py-4 px-3 text-center text-[#16A34A] font-semibold text-xs">
               {{ team.v }}
             </td>
-            <td class="py-4 px-3 text-center text-amber-400 font-semibold text-xs">{{ team.e }}</td>
-            <td class="py-4 px-3 text-center text-rose-400 font-semibold text-xs">{{ team.p }}</td>
-            <td class="py-4 px-3 text-center text-slate-400 text-xs">{{ team.gf }}</td>
-            <td class="py-4 px-3 text-center text-slate-400 text-xs">{{ team.gc }}</td>
+            <td class="py-4 px-3 text-center text-[#CA8A04] font-semibold text-xs">{{ team.e }}</td>
+            <td class="py-4 px-3 text-center text-[#DC2626] font-semibold text-xs">{{ team.p }}</td>
+            <td class="py-4 px-3 text-center text-[#64748B] text-xs">{{ team.gf }}</td>
+            <td class="py-4 px-3 text-center text-[#64748B] text-xs">{{ team.gc }}</td>
             <td
-              class="py-4 px-3 text-center text-xs font-bold"
+              class="py-4 px-3 text-center text-xs font-semibold"
               :class="
-                team.dg > 0 ? 'text-emerald-400' : team.dg < 0 ? 'text-rose-400' : 'text-slate-400'
+                team.dg > 0 ? 'text-[#16A34A]' : team.dg < 0 ? 'text-[#DC2626]' : 'text-[#64748B]'
               "
             >
               {{ team.dg > 0 ? `+${team.dg}` : team.dg }}
@@ -146,7 +127,7 @@
             <!-- Puntos Totales Destacados -->
             <td class="py-4 px-4 text-center">
               <span
-                class="inline-block px-3 py-1 rounded-xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 font-black text-base shadow-sm"
+                class="inline-block px-3 py-1 rounded-lg bg-purple-50 border border-purple-200 text-[#A855F7] font-bold text-sm"
               >
                 {{ team.pts }}
               </span>
@@ -160,13 +141,30 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import api from '../services/api'
 
+const STANDINGS_RETURN_KEY = 'ligapro_standings_return'
+
 const props = defineProps<{ leagueId: string | number }>()
+const route = useRoute()
+const router = useRouter()
 
 const rawTeams = ref<any[]>([])
 const matches = ref<any[]>([])
 const loading = ref<boolean>(true)
+
+const goToTeamProfile = (teamId: number | string) => {
+  if (!teamId) return
+  sessionStorage.setItem(
+    STANDINGS_RETURN_KEY,
+    JSON.stringify({
+      teamId: String(teamId),
+      returnTo: route.fullPath,
+    }),
+  )
+  router.push(`/teams/${teamId}`)
+}
 
 const getImageUrl = (path: string | null): string => {
   if (!path) return ''

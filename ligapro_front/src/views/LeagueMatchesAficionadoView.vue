@@ -1,132 +1,208 @@
 <template>
   <div class="space-y-6">
-    <!-- Estado de carga -->
     <div v-if="loading" class="flex flex-col items-center justify-center py-16">
       <div
-        class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"
+        class="w-9 h-9 border-4 border-[#A855F7] border-t-transparent rounded-full animate-spin"
       ></div>
-      <p class="mt-3 text-slate-500 text-xs font-semibold">Cargando partidos del torneo...</p>
+      <p class="mt-3 text-[#64748B] text-xs font-semibold">Cargando partidos...</p>
     </div>
 
-    <!-- Estado vacío -->
     <div
-      v-else-if="matchesByRound.length === 0"
-      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center"
+      v-else-if="matches.length === 0"
+      class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-10 text-center shadow-xs"
     >
-      <div class="text-4xl mb-2">⚽</div>
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">
-        Aún no hay partidos programados
-      </h3>
-      <p class="text-slate-500 text-xs mt-1">
-        El calendario para esta liga todavía no ha sido publicado.
-      </p>
+      <h3 class="text-sm font-bold text-[#0F172A]">Sin partidos programados</h3>
+      <p class="text-[#64748B] text-xs mt-1">Aún no hay encuentros registrados para esta liga.</p>
     </div>
 
-    <!-- Listado de Jornadas y Partidos -->
     <div v-else class="space-y-6">
       <div
-        v-for="(round, index) in matchesByRound"
-        :key="index"
-        class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 rounded-3xl p-6 shadow-sm"
+        class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
-        <!-- Encabezado de la Jornada -->
-        <div
-          class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800"
-        >
-          <div class="flex items-center gap-2.5">
-            <div
-              class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 font-black text-xs flex items-center justify-center"
-            >
-              #{{ round.jornada || index + 1 }}
-            </div>
-            <h4 class="font-extrabold text-slate-900 dark:text-white text-base">
-              Jornada {{ round.jornada || index + 1 }}
-            </h4>
-          </div>
-          <span
-            class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-xs font-bold uppercase tracking-wider"
+        <div class="flex flex-wrap items-center gap-2">
+          <select
+            v-model="selectedStage"
+            class="bg-[#FFFFFF] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#A855F7] cursor-pointer"
           >
-            {{ round.matches?.length ?? 0 }} partidos
-          </span>
+            <option value="all">Todas las jornadas</option>
+            <option v-for="stage in availableStages" :key="stage" :value="stage">
+              {{ stage }}
+            </option>
+          </select>
+
+          <select
+            v-model="selectedDate"
+            class="bg-[#FFFFFF] border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-[#0F172A] focus:outline-none focus:border-[#A855F7] cursor-pointer"
+          >
+            <option value="all">Todas las fechas</option>
+            <option
+              v-for="dateItem in availableDates"
+              :key="dateItem.value"
+              :value="dateItem.value"
+            >
+              {{ dateItem.label }}
+            </option>
+          </select>
         </div>
 
-        <!-- Grid de Partidos -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+          {{ totalFilteredMatches }}
+        </span>
+      </div>
+
+      <div
+        v-if="filteredStageGroups.length === 0"
+        class="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-10 text-center shadow-xs"
+      >
+        <h3 class="text-sm font-bold text-[#0F172A]">Sin resultados</h3>
+        <p class="text-[#64748B] text-xs mt-1">
+          No hay partidos para la jornada o fecha seleccionada.
+        </p>
+      </div>
+
+      <div v-else class="space-y-6">
+        <div
+          v-for="(round, index) in filteredStageGroups"
+          :key="index"
+          class="bg-[#F8FAFC] border border-slate-200 rounded-2xl overflow-hidden shadow-xs"
+        >
           <div
-            v-for="match in round.matches || []"
-            :key="match.id"
-            class="bg-slate-50/70 dark:bg-slate-950/40 border border-slate-200/70 dark:border-slate-800/70 rounded-2xl p-4 flex flex-col justify-between gap-3"
+            class="px-5 py-3.5 bg-[#FFFFFF] border-b border-slate-200 flex items-center justify-between gap-3"
           >
-            <div class="flex items-center justify-between gap-3">
-              <!-- Equipo Local -->
-              <div class="flex items-center gap-2 flex-1 justify-end overflow-hidden">
-                <span
-                  class="font-bold text-slate-800 dark:text-slate-200 truncate text-right text-xs"
-                >
-                  {{ match.team_a?.name || match.team_a?.nombre || 'Local' }}
-                </span>
-                <div
-                  class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center font-bold text-[10px] text-indigo-600 shrink-0 overflow-hidden shadow-2xs"
-                >
-                  <img
-                    v-if="match.team_a?.logo"
-                    :src="getImageUrl(match.team_a.logo)"
-                    class="w-full h-full object-cover"
-                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
-                  />
-                  <span v-else>{{
-                    (match.team_a?.name || match.team_a?.nombre || 'L').charAt(0).toUpperCase()
-                  }}</span>
-                </div>
-              </div>
-
-              <!-- Marcador o VS -->
+            <div class="flex items-center gap-2.5 min-w-0">
               <div
-                class="px-3 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-black text-slate-800 dark:text-slate-200 shrink-0 shadow-2xs"
+                class="w-8 h-8 rounded-xl bg-[#F8FAFC] border border-purple-200 text-[#A855F7] font-bold text-xs flex items-center justify-center shrink-0"
               >
-                <span
-                  v-if="match.status === 'completed' || match.status === 'live'"
-                  class="tracking-widest"
-                >
-                  {{ match.score_a }} - {{ match.score_b }}
-                </span>
-                <span v-else class="text-indigo-600 dark:text-indigo-400">VS</span>
+                {{ round.badge }}
               </div>
-
-              <!-- Equipo Visitante -->
-              <div class="flex items-center gap-2 flex-1 justify-start overflow-hidden">
-                <div
-                  class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center font-bold text-[10px] text-indigo-600 shrink-0 overflow-hidden shadow-2xs"
-                >
-                  <img
-                    v-if="match.team_b?.logo"
-                    :src="getImageUrl(match.team_b.logo)"
-                    class="w-full h-full object-cover"
-                    @error="(e: Event) => ((e.target as HTMLImageElement).style.display = 'none')"
-                  />
-                  <span v-else>{{
-                    (match.team_b?.name || match.team_b?.nombre || 'V').charAt(0).toUpperCase()
-                  }}</span>
-                </div>
-                <span
-                  class="font-bold text-slate-800 dark:text-slate-200 truncate text-left text-xs"
-                >
-                  {{ match.team_b?.name || match.team_b?.nombre || 'Visitante' }}
-                </span>
-              </div>
+              <h4 class="font-bold text-[#0F172A] text-sm sm:text-base tracking-tight truncate">
+                {{ round.stageName }}
+              </h4>
             </div>
-
-            <!-- Sede y Fecha -->
-            <div
-              class="flex items-center justify-between pt-2.5 border-t border-slate-200/50 dark:border-slate-800/50 text-[11px] text-slate-500"
+            <span
+              class="px-2.5 py-1 rounded-lg bg-[#F8FAFC] border border-slate-200 text-[#64748B] text-[11px] font-semibold uppercase tracking-wider shrink-0"
             >
-              <p class="flex items-center gap-1">
-                <span>📍</span> {{ match.location || 'Campo Principal' }}
-              </p>
-              <p class="flex items-center gap-1">
-                <span>📅</span>
-                {{ match.date ? new Date(match.date).toLocaleString() : 'Por programar' }}
-              </p>
+              {{ round.matches.length }}
+            </span>
+          </div>
+
+          <div class="divide-y divide-slate-200">
+            <div
+              v-for="match in round.matches"
+              :key="match.id"
+              class="p-4 bg-[#FFFFFF] flex items-center justify-between gap-4 hover:bg-purple-50/20 transition-colors"
+            >
+              <div class="flex flex-col gap-2.5 flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden"
+                    >
+                      <img
+                        v-if="
+                          match.homeTeam?.shield_url ||
+                          match.team_a?.logo ||
+                          match.teamA?.logo ||
+                          match.teamA?.shield_url
+                        "
+                        :src="
+                          getImageUrl(
+                            match.homeTeam?.shield_url ||
+                              match.team_a?.logo ||
+                              match.teamA?.logo ||
+                              match.teamA?.shield_url ||
+                              null,
+                          )
+                        "
+                        class="w-full h-full object-cover"
+                        @error="handleImageError"
+                      />
+                      <span v-else class="text-[10px] font-bold text-[#A855F7]">L</span>
+                    </div>
+                    <span class="font-bold text-xs sm:text-sm text-[#0F172A] truncate">
+                      {{
+                        match.homeTeam?.name ||
+                        match.team_a?.name ||
+                        match.team_a?.nombre ||
+                        match.teamA?.name ||
+                        match.local_team_name ||
+                        'Local'
+                      }}
+                    </span>
+                  </div>
+                  <span
+                    v-if="match.status === 'completed' || match.status === 'live'"
+                    class="font-bold text-sm text-[#0F172A] px-2 shrink-0"
+                  >
+                    {{ match.score_a ?? 0 }}
+                  </span>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div
+                      class="w-7 h-7 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden"
+                    >
+                      <img
+                        v-if="
+                          match.awayTeam?.shield_url ||
+                          match.team_b?.logo ||
+                          match.teamB?.logo ||
+                          match.teamB?.shield_url
+                        "
+                        :src="
+                          getImageUrl(
+                            match.awayTeam?.shield_url ||
+                              match.team_b?.logo ||
+                              match.teamB?.logo ||
+                              match.teamB?.shield_url ||
+                              null,
+                          )
+                        "
+                        class="w-full h-full object-cover"
+                        @error="handleImageError"
+                      />
+                      <span v-else class="text-[10px] font-bold text-[#A855F7]">V</span>
+                    </div>
+                    <span class="font-bold text-xs sm:text-sm text-[#0F172A] truncate">
+                      {{
+                        match.awayTeam?.name ||
+                        match.team_b?.name ||
+                        match.team_b?.nombre ||
+                        match.teamB?.name ||
+                        match.visitor_team_name ||
+                        'Visitante'
+                      }}
+                    </span>
+                  </div>
+                  <span
+                    v-if="match.status === 'completed' || match.status === 'live'"
+                    class="font-bold text-sm text-[#0F172A] px-2 shrink-0"
+                  >
+                    {{ match.score_b ?? 0 }}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="pl-4 border-l border-slate-200 text-right shrink-0 min-w-[105px] space-y-0.5"
+              >
+                <p class="text-xs font-bold text-[#0F172A]">
+                  {{ formatDate(match.date || match.match_date) }}
+                </p>
+                <p
+                  v-if="match.status === 'completed'"
+                  class="text-[11px] font-semibold text-[#64748B]"
+                >
+                  Finalizado
+                </p>
+                <p v-else-if="match.status === 'live'" class="text-[11px] font-bold text-[#16A34A]">
+                  En Vivo
+                </p>
+                <p v-else class="text-[11px] font-semibold text-[#A855F7]">
+                  {{ formatTime(match.date || match.match_date) }}
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -136,15 +212,23 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import api from '../services/api'
 
 const props = defineProps<{
   leagueId: string | number
 }>()
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const matches = ref<any[]>([])
 const loading = ref(true)
+const selectedStage = ref<string>('all')
+const selectedDate = ref<string>('all')
+
+const handleImageError = (e: Event) => {
+  const target = e.target as HTMLImageElement | null
+  if (target) target.style.display = 'none'
+}
 
 const getImageUrl = (logoPath: string | null): string => {
   if (!logoPath) return ''
@@ -156,11 +240,175 @@ const getImageUrl = (logoPath: string | null): string => {
   return `http://localhost:8000/storage/${logoPath}`
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const formatStage = (match: any): string => {
+  const rawStage = String(
+    match?.stage ??
+      match?.phase ??
+      match?.ronda ??
+      match?.instancia ??
+      match?.round_name ??
+      match?.tipo ??
+      '',
+  )
+    .trim()
+    .toLowerCase()
+
+  const roundNum =
+    match?.round ?? match?.jornada ?? match?.matchday ?? match?.jornada_numero ?? null
+
+  if (
+    match?.is_final ||
+    rawStage === 'final' ||
+    rawStage.includes('gran final') ||
+    rawStage.includes('final')
+  ) {
+    return 'Final'
+  }
+
+  if (match?.is_semifinal || rawStage.includes('semi') || rawStage === 'sf') {
+    return 'Semifinales'
+  }
+
+  if (
+    match?.is_quarterfinal ||
+    rawStage.includes('cuarto') ||
+    rawStage.includes('quarter') ||
+    rawStage === 'qf'
+  ) {
+    return 'Cuartos de final'
+  }
+
+  if (
+    rawStage.includes('liguilla') ||
+    rawStage.includes('playoff') ||
+    rawStage.includes('eliminatoria')
+  ) {
+    return roundNum ? `Liguilla · Jornada ${roundNum}` : 'Liguilla'
+  }
+
+  if (
+    rawStage.startsWith('jornada') ||
+    rawStage.startsWith('round') ||
+    rawStage.startsWith('fecha')
+  ) {
+    return rawStage.charAt(0).toUpperCase() + rawStage.slice(1)
+  }
+
+  if (roundNum !== null && roundNum !== undefined && String(roundNum).trim() !== '') {
+    const cleanRound = String(roundNum).trim()
+    if (/^\d+$/.test(cleanRound)) {
+      return `Jornada ${cleanRound}`
+    }
+    return cleanRound.charAt(0).toUpperCase() + cleanRound.slice(1)
+  }
+
+  if (rawStage) {
+    return rawStage.charAt(0).toUpperCase() + rawStage.slice(1)
+  }
+
+  return 'Jornada 1'
+}
+
+const getStageBadge = (stageName: string, index: number): string => {
+  const matchNum = stageName.match(/\d+/)
+  if (matchNum) return `#${matchNum[0]}`
+  return `#${index + 1}`
+}
+
+const extractDateKey = (dateString?: string | null): string => {
+  if (!dateString) return ''
+  return dateString.includes('T') ? dateString.split('T')[0]! : dateString.split(' ')[0]!
+}
+
+const formatDate = (dateString?: string | null) => {
+  if (!dateString) return 'Fecha por definir'
+  const cleanDate = extractDateKey(dateString)
+  const parts = cleanDate.split('-')
+  if (parts.length === 3) {
+    const date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
+    return date.toLocaleDateString('es-MX', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+  }
+  const date = new Date(dateString)
+  return isNaN(date.getTime())
+    ? cleanDate
+    : date.toLocaleDateString('es-MX', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+}
+
+const formatTime = (dateString?: string | null) => {
+  if (!dateString) return 'Hora por definir'
+  const date = new Date(dateString)
+  if (isNaN(date.getTime())) return ''
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' hrs'
+}
+
+const availableStages = computed(() => {
+  const set = new Set<string>()
+  matches.value.forEach((m) => {
+    set.add(formatStage(m))
+  })
+  return Array.from(set)
+})
+
+const availableDates = computed(() => {
+  const map = new Map<string, string>()
+  matches.value.forEach((m) => {
+    const raw = m.date || m.match_date
+    const key = extractDateKey(raw)
+    if (key && !map.has(key)) {
+      map.set(key, formatDate(raw))
+    }
+  })
+  return Array.from(map.entries()).map(([value, label]) => ({ value, label }))
+})
+
+const filteredStageGroups = computed(() => {
+  const groups: {
+    [key: string]: {
+      stageName: string
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      matches: any[]
+    }
+  } = {}
+
+  matches.value.forEach((match) => {
+    const stageName = formatStage(match)
+    const matchDateKey = extractDateKey(match.date || match.match_date)
+
+    if (selectedStage.value !== 'all' && stageName !== selectedStage.value) return
+    if (selectedDate.value !== 'all' && matchDateKey !== selectedDate.value) return
+
+    if (!groups[stageName]) {
+      groups[stageName] = {
+        stageName,
+        matches: [],
+      }
+    }
+    groups[stageName].matches.push(match)
+  })
+
+  return Object.values(groups).map((g, idx) => ({
+    ...g,
+    badge: getStageBadge(g.stageName, idx),
+  }))
+})
+
+const totalFilteredMatches = computed(() => {
+  return filteredStageGroups.value.reduce((acc, g) => acc + g.matches.length, 0)
+})
+
 const fetchLeagueMatches = async () => {
   if (!props.leagueId) return
   try {
     loading.value = true
-    // Solicitamos los partidos filtrados estrictamente por el ID de esta liga
     const response = await api.get('/matches', {
       params: { league_id: props.leagueId },
     })
@@ -173,19 +421,14 @@ const fetchLeagueMatches = async () => {
   }
 }
 
-const matchesByRound = computed(() => {
-  const groups: { [key: string]: any[] } = {}
-  matches.value.forEach((m) => {
-    const roundKey = m.jornada || m.round || 1
-    if (!groups[roundKey]) groups[roundKey] = []
-    groups[roundKey].push(m)
-  })
-
-  return Object.keys(groups).map((key) => ({
-    jornada: key,
-    matches: groups[key],
-  }))
-})
+watch(
+  () => props.leagueId,
+  (newId) => {
+    selectedStage.value = 'all'
+    selectedDate.value = 'all'
+    if (newId) fetchLeagueMatches()
+  },
+)
 
 onMounted(() => {
   fetchLeagueMatches()

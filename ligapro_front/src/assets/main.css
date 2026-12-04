@@ -1,17 +1,41 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-*: initial;
+  --color-bg-main: #ffffff;
+  --color-bg-secondary: #f8fafc;
+  --color-bg-card: #f1f5f9;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+  --color-accent-purple: #a855f7;
+
+  --color-stat-win: #16a34a;
+  --color-stat-draw: #ca8a04;
+  --color-stat-loss: #dc2626;
+  --color-stat-highlight: #a855f7;
+
+  --color-white: #ffffff;
+  --color-zinc-950: #0f172a;
+  --color-zinc-900: #1e293b;
+  --color-zinc-800: #e2e8f0;
+  --color-zinc-700: #cbd5e1;
+  --color-zinc-400: #64748b;
+  --color-purple-500: #a855f7;
+  --color-purple-600: #9333ea;
+  --color-green-500: #16a34a;
+  --color-yellow-400: #ca8a04;
 }
 
-/* Habilita el modo oscuro basado en la clase .dark */
-.dark {
-  color-scheme: dark;
+:root {
+  color-scheme: light;
 }
 
-/* --- SOLUCIÓN PARA LOS SELECTS Y SUS OPCIONES --- */
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
 select,
 select option {
-  background-color: #0f172a !important; /* Fondo oscuro consistente (slate-900) */
-  color: #ffffff !important; /* Texto blanco y nítido */
+  background-color: #ffffff !important;
+  color: #0f172a !important;
 }
